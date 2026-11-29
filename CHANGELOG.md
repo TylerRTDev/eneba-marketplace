@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Task 7 - feat/search-backend
+
+#### Added
+- `GET /api/search?q=term` — ranked product search with pg_trgm
+- Three similarity functions combined: `similarity()`, `word_similarity()`, `strict_word_similarity()`
+- ILIKE fallback for exact/prefix matching
+- Results ordered by similarity descending
+- Max 20 results per query
+- Empty/missing `q` param returns 400
+- Empty results returns empty array (not error)
+
 ### Task 6 - feat/product-page
 
 #### Added
