@@ -6,6 +6,8 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
@@ -27,6 +29,10 @@ func main() {
 	}
 	if db != nil {
 		defer db.Close()
+		// Run migrations automatically on startup
+		if err := runMigrations(db); err != nil {
+			log.Printf("migration: %v", err)
+		}
 	}
 
 	authHandler := handler.NewAuthHandler(db)
@@ -113,6 +119,56 @@ func connectDB() (*sql.DB, error) {
 	}
 	log.Println("connected to database")
 	return db, nil
+}
+
+func runMigrations(db *sql.DB) error {
+	// Create schema_migrations table if not exists
+	if _, err := db.Exec(`
+		CREATE TABLE IF NOT EXISTS schema_migrations (
+			filename TEXT PRIMARY KEY,
+			applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		)
+	`); err != nil {
+		return err
+	}
+
+	files, err := filepath.Glob("migrations/*.up.sql")
+	if err != nil {
+		return err
+	}
+	sort.Strings(files)
+
+	for _, f := range files {
+		filename := filepath.Base(f)
+
+		var count int
+		db.QueryRow("SELECT COUNT(*) FROM schema_migrations WHERE filename = $1", filename).Scan(&count)
+		if count > 0 {
+			continue
+		}
+
+		sql, err := os.ReadFile(f)
+		if err != nil {
+			return err
+		}
+
+		tx, err := db.Begin()
+		if err != nil {
+			return err
+		}
+
+		if _, err := tx.Exec(string(sql)); err != nil {
+			tx.Rollback()
+			return err
+		}
+		if _, err := tx.Exec("INSERT INTO schema_migrations (filename) VALUES ($1)", filename); err != nil {
+			tx.Rollback()
+			return err
+		}
+		tx.Commit()
+		log.Printf("migrated: %s", filename)
+	}
+	return nil
 }
 
 func handleHealth(db *sql.DB) http.HandlerFunc {
