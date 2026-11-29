@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AuthPage } from './pages/AuthPage';
 import { CatalogPage } from './pages/CatalogPage';
+import { ProductPage } from './pages/ProductPage';
 import './App.css';
 
 function Header() {
@@ -73,6 +74,10 @@ function Router() {
 
   if (path.startsWith('/store')) {
     return <CatalogPage />;
+  }
+
+  if (path.startsWith('/products/')) {
+    return <ProductPage />;
   }
 
   if (user && path.startsWith('/account')) {

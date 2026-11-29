@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Task 6 - feat/product-page
+
+#### Added
+- Product detail page with image, title, description, price summary
+- Breadcrumb navigation (Home > Store > Product)
+- Multi-seller offer comparison table with prices, region, platform, stock
+- Add to Cart button per offer (placeholder for Task 11)
+- Loading skeleton state
+- 404 state for unknown products
+
 ### Task 5 - feat/catalog-frontend
 
 #### Added
