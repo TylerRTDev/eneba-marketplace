@@ -1,0 +1,210 @@
+package store
+
+import (
+	"crypto/rand"
+	"database/sql"
+	"encoding/hex"
+	"fmt"
+	"time"
+)
+
+type Order struct {
+	ID        int64       `json:"id"`
+	UserID    int64       `json:"user_id"`
+	Total     float64     `json:"total"`
+	Status    string      `json:"status"`
+	Items     []OrderItem `json:"items,omitempty"`
+	CreatedAt time.Time   `json:"created_at"`
+	UpdatedAt time.Time   `json:"updated_at"`
+}
+
+type OrderItem struct {
+	ID             int64   `json:"id"`
+	ProductName    string  `json:"product_name"`
+	PriceAtPurchase float64 `json:"price_at_purchase"`
+	DigitalKey     string  `json:"digital_key"`
+}
+
+type OrderStore struct {
+	db *sql.DB
+}
+
+func NewOrderStore(db *sql.DB) *OrderStore {
+	return &OrderStore{db: db}
+}
+
+func (s *OrderStore) Checkout(userID int64) (*Order, error) {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return nil, fmt.Errorf("begin tx: %w", err)
+	}
+	defer tx.Rollback()
+
+	// Get cart items with offer details
+	rows, err := tx.Query(`
+		SELECT ci.id, ci.offer_id, o.price, o.stock
+		FROM cart_items ci
+		JOIN offers o ON o.id = ci.offer_id
+		WHERE ci.user_id = $1
+		FOR UPDATE OF o
+	`, userID)
+	if err != nil {
+		return nil, fmt.Errorf("get cart items: %w", err)
+	}
+
+	type checkoutItem struct {
+		cartItemID int64
+		offerID    int64
+		price      float64
+		stock      int
+	}
+
+	var items []checkoutItem
+	for rows.Next() {
+		var ci checkoutItem
+		if err := rows.Scan(&ci.cartItemID, &ci.offerID, &ci.price, &ci.stock); err != nil {
+			rows.Close()
+			return nil, fmt.Errorf("scan cart: %w", err)
+		}
+		if ci.stock < 1 {
+			rows.Close()
+			return nil, fmt.Errorf("item out of stock (offer %d)", ci.offerID)
+		}
+		items = append(items, ci)
+	}
+	rows.Close()
+
+	if len(items) == 0 {
+		return nil, fmt.Errorf("cart is empty")
+	}
+
+	// Calculate total
+	var total float64
+	for _, ci := range items {
+		total += ci.price
+	}
+
+	// Create order
+	var orderID int64
+	err = tx.QueryRow(`
+		INSERT INTO orders (user_id, total, status)
+		VALUES ($1, $2, 'paid')
+		RETURNING id
+	`, userID, total).Scan(&orderID)
+	if err != nil {
+		return nil, fmt.Errorf("create order: %w", err)
+	}
+
+	// Create order items and generate digital keys
+	for _, ci := range items {
+		key, err := generateDigitalKey()
+		if err != nil {
+			return nil, fmt.Errorf("generate key: %w", err)
+		}
+
+		_, err = tx.Exec(`
+			INSERT INTO order_items (order_id, offer_id, price_at_purchase, digital_key)
+			VALUES ($1, $2, $3, $4)
+		`, orderID, ci.offerID, ci.price, key)
+		if err != nil {
+			return nil, fmt.Errorf("create order item: %w", err)
+		}
+
+		// Decrement stock
+		_, err = tx.Exec(`UPDATE offers SET stock = stock - 1 WHERE id = $1`, ci.offerID)
+		if err != nil {
+			return nil, fmt.Errorf("update stock: %w", err)
+		}
+	}
+
+	// Clear cart
+	_, err = tx.Exec(`DELETE FROM cart_items WHERE user_id = $1`, userID)
+	if err != nil {
+		return nil, fmt.Errorf("clear cart: %w", err)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return nil, fmt.Errorf("commit: %w", err)
+	}
+
+	return s.GetOrder(orderID)
+}
+
+func (s *OrderStore) GetOrder(orderID int64) (*Order, error) {
+	order := &Order{}
+	err := s.db.QueryRow(`
+		SELECT id, user_id, total, status, created_at, updated_at
+		FROM orders WHERE id = $1
+	`, orderID).Scan(&order.ID, &order.UserID, &order.Total, &order.Status, &order.CreatedAt, &order.UpdatedAt)
+	if err != nil {
+		return nil, fmt.Errorf("get order: %w", err)
+	}
+
+	rows, err := s.db.Query(`
+		SELECT oi.id, p.name, oi.price_at_purchase, oi.digital_key
+		FROM order_items oi
+		JOIN offers off ON off.id = oi.offer_id
+		JOIN products p ON p.id = off.product_id
+		WHERE oi.order_id = $1
+	`, orderID)
+	if err != nil {
+		return nil, fmt.Errorf("get order items: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var item OrderItem
+		if err := rows.Scan(&item.ID, &item.ProductName, &item.PriceAtPurchase, &item.DigitalKey); err != nil {
+			return nil, fmt.Errorf("scan order item: %w", err)
+		}
+		order.Items = append(order.Items, item)
+	}
+
+	if order.Items == nil {
+		order.Items = []OrderItem{}
+	}
+
+	return order, nil
+}
+
+func (s *OrderStore) ListOrders(userID int64) ([]Order, error) {
+	rows, err := s.db.Query(`
+		SELECT id, user_id, total, status, created_at, updated_at
+		FROM orders
+		WHERE user_id = $1
+		ORDER BY created_at DESC
+		LIMIT 50
+	`, userID)
+	if err != nil {
+		return nil, fmt.Errorf("list orders: %w", err)
+	}
+	defer rows.Close()
+
+	var orders []Order
+	for rows.Next() {
+		var o Order
+		if err := rows.Scan(&o.ID, &o.UserID, &o.Total, &o.Status, &o.CreatedAt, &o.UpdatedAt); err != nil {
+			return nil, fmt.Errorf("scan order: %w", err)
+		}
+		orders = append(orders, o)
+	}
+
+	if orders == nil {
+		orders = []Order{}
+	}
+
+	return orders, nil
+}
+
+func generateDigitalKey() (string, error) {
+	b := make([]byte, 16)
+	if _, err := rand.Read(b); err != nil {
+		return "", fmt.Errorf("crypto/rand: %w", err)
+	}
+	return fmt.Sprintf("ENB-%s-%s-%s-%s",
+		hex.EncodeToString(b[0:4]),
+		hex.EncodeToString(b[4:6]),
+		hex.EncodeToString(b[6:8]),
+		hex.EncodeToString(b[8:10]),
+	), nil
+}

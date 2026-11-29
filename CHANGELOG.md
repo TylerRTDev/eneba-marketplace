@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Task 11 - feat/cart-checkout-api
+
+#### Added
+- Cart: add/remove items, view cart with total (protected, user-scoped)
+- Checkout: creates order, decrements stock, clears cart (transactional)
+- Digital keys: generated with `crypto/rand`, format `ENB-XXXX-XX-XX-XX`
+- Order history: list orders, view single order with keys
+- Ownership enforced in SQL (`WHERE user_id = $1` — not post-fetch)
+- Migration `002_cart_and_orders`: cart_items table with unique constraint
+- 4 new tests: key format, uniqueness, non-sequential, empty cart path
+
 ### Task 10 - feat/homepage-ui
 
 #### Added
