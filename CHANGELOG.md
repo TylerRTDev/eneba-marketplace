@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Initial project scaffold: React+TypeScript frontend, Go backend, PostgreSQL
+- Marketplace catalog with filtering, sorting, and pagination
+- Global search with typo-tolerant fuzzy matching
+- Dynamic homepage assembled from backend service blocks
+- Product detail page with multi-seller offer comparison
+- Authentication (registration, login, JWT session)
+- Shopping cart, simulated checkout, and digital key delivery
+- Order history for authenticated users
+- Eneba-inspired dark theme styling
+- Unit, integration, E2E, and performance test suites
+- CI pipeline via GitHub Actions
+- Render deployment configuration
+
+### Security
+
+- Password hashing: bcrypt with cost ≥ 12 mandated in architecture
+- JWT access tokens (15min, in-memory only) + refresh tokens (7d, httpOnly cookie, rotation on refresh)
+- Rate limiting: 5 login attempts/min/IP, 3 registrations/hour/IP
+- SQL injection prevention: allowlist pattern for all sort/filter column names
+- IDOR protection: ownership baked into SQL queries (`WHERE user_id = $current_user`), no post-fetch checks
+- Digital keys generated with `crypto/rand` (unpredictable, no sequential patterns)
+- Secrets hygiene: `.env` in `.gitignore`, no hardcoded fallbacks, env var validation at startup
+- Account enumeration prevention: generic error messages on login failure
