@@ -1,7 +1,7 @@
 # Testing Status — Eneba Marketplace
 
 **Updated:** 2026-11-29
-**Branch:** feat/auth-api-ui (post-Task 3)
+**Branch:** main (post-Task 4)
 
 ## Overview
 
@@ -32,47 +32,52 @@ The following have been verified manually during development:
 
 **Target tool:** Go `testing`
 **Start after:** Task 1 ✅ (scaffold done)
-**Written:** ❌ Not yet started
+**Last run:** 2026-11-29
 
-**Planned coverage:**
-- Password hashing (`store/password_test.go`)
-- JWT generation and verification (`middleware/auth_test.go`)
-- Product filtering and sorting logic (`store/product_test.go`)
-- Order creation and stock validation (`store/order_test.go`)
+**Results:** ✅ 11 tests, 0 failures, 0 errors
 
-**Next action:** Write after at least one handler exists (Task 3+).
+| Test file | Tests | Coverage |
+|-----------|-------|----------|
+| `internal/service/auth_test.go` | 7 | Password hashing, JWT generation/validation, token refresh, edge cases |
+| `internal/store/product_store_test.go` | 4 | Sort allowlist validity, SQL injection resistance, filter defaults |
+
+**Still to write:**
+- Middleware tests (auth.go, ratelimit.go)
+- Handler tests (integration-style)
+- Store tests with test database
 
 ### T2: Frontend Unit Tests
 
 **Target tool:** Vitest + React Testing Library
 **Start after:** Task 1 ✅ (scaffold done)
-**Written:** ❌ Not yet started
+**Last run:** 2026-11-29
 
-**Planned coverage:**
-- Auth context — login/logout state, token storage
-- ProductCard, FilterSidebar render tests
-- API client utility functions
+**Results:** ✅ 5 tests, 0 failures, 0 errors
 
-**Next action:** Write alongside Task 3 (auth) and Task 5 (catalog UI).
+| Test file | Tests | Coverage |
+|-----------|-------|----------|
+| `src/context/AuthContext.test.tsx` | 5 | Initial state, login sets user, logout clears user, loading state, login failure |
+
+**Still to write:**
+- Component render tests (ProductCard, FilterSidebar)
+- API client tests
 
 ### T3: Integration / API Tests
 
 **Target tool:** Go `httptest` + test database
 **Start after:** Task 2 ✅ (schema done)
-**Written:** ❌ Not yet started
+**Written:** ⏳ Not yet started
 
 **Prerequisites to run:**
 - PostgreSQL instance with `eneba_test` database
 - Migrations applied to test database
-- Test helper: `setupTestDB()` that runs migrations and seeds
+**Blocked by:** No local PostgreSQL running. CI has Postgres service configured in `.github/workflows/ci.yml`.
 
 **Planned coverage:**
 - Each endpoint: valid request → correct response shape
 - Each endpoint: invalid request → 400/404
 - Auth middleware: no token, expired token, valid token, wrong signature
 - Cart flow: add → view → remove → checkout → order created
-
-**Next action:** Write after at least one API handler exists (Task 3).
 
 ### T4: E2E Tests
 
