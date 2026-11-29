@@ -31,6 +31,7 @@ func main() {
 	authHandler := handler.NewAuthHandler(db)
 	productHandler := handler.NewProductHandler(db)
 	searchHandler := handler.NewSearchHandler(db)
+	homepageHandler := handler.NewHomepageHandler(db)
 	loginLimiter := middleware.NewRateLimiter(5, 1*time.Minute)
 	registerLimiter := middleware.NewRateLimiter(3, 1*time.Hour)
 
@@ -46,6 +47,7 @@ func main() {
 	mux.HandleFunc("GET /api/categories", productHandler.ListCategories)
 	mux.HandleFunc("GET /api/filter-options", productHandler.FilterOptions)
 	mux.HandleFunc("GET /api/search", searchHandler.Search)
+	mux.HandleFunc("GET /api/homepage", homepageHandler.GetHomepage)
 
 	// Protected routes
 	mux.Handle("GET /api/auth/me", middleware.JWTAuth(http.HandlerFunc(authHandler.Me)))

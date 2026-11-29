@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Task 9 - feat/homepage-api
+
+#### Added
+- `GET /api/homepage` returns 5 dynamic blocks: Featured (banner), Best Sellers, Deals, Popular Gift Cards, Upcoming Games
+- Each block sourced from its own database query — nothing hardcoded
+- Banner slides from featured products with image, link, title
+- Best sellers sorted by offer count
+- Deals filtered by min price < 15
+- Gift cards by category
+- All blocks have type, title, content, and enabled flag
+
 ### Task 8 - feat/search-ui
 
 #### Added
