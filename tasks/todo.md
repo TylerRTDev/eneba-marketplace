@@ -418,6 +418,12 @@
 
 **Estimated scope:** Large (5-8 files)
 
+#### Sub-tasks (Phase Post-MVP Fixes)
+- [ ] **Stock indicator** — Show `In Stock` / `Out of Stock` on product cards and product page so users know availability
+- [ ] **Placeholder images** — Add visual SVG placeholder for products without `image_url` (prevents empty image areas)
+- [ ] **Account form label color** — Change password form labels use dark text (`#555`) on the light account background, inputs use `#fff` bg
+- [ ] **Order history restyle** — Re-styled for light account theme: white cards, gray borders, light status badges, dark text throughout
+
 ### Task 19 — Account Page (Orders, Settings, Profile)
 **Description:** Build a dedicated account page for authenticated users with order history view, order detail view, and account settings (email, password change).
 
