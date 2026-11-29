@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Task 3 - feat/auth-api-ui
+
+#### Added
+- Backend auth endpoints: register, login, refresh, logout, me
+- bcrypt password hashing (cost ≥ 12 via `golang.org/x/crypto`)
+- JWT token generation: access token (15min) + refresh token (7d)
+- JWT auth middleware for protected routes
+- Rate limiting: 5 login/min, 3 registrations/hour per IP
+- Frontend auth context (in-memory token, sessionStorage for persistence)
+- Login and registration forms with validation
+- Protected route wrapper component
+- Account enumeration prevention (generic error on login)
+
 ### Task 2 - feat/database-schema
 
 #### Added

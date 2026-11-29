@@ -6,8 +6,12 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 
 	_ "github.com/lib/pq"
+
+	"github.com/tylerrtdev/eneba-marketplace/internal/handler"
+	"github.com/tylerrtdev/eneba-marketplace/internal/middleware"
 )
 
 func main() {
@@ -20,10 +24,24 @@ func main() {
 	if err != nil {
 		log.Fatalf("database: %v", err)
 	}
-	defer db.Close()
+	if db != nil {
+		defer db.Close()
+	}
+
+	authHandler := handler.NewAuthHandler(db)
+	loginLimiter := middleware.NewRateLimiter(5, 1*time.Minute)
+	registerLimiter := middleware.NewRateLimiter(3, 1*time.Hour)
 
 	mux := http.NewServeMux()
+
+	// Public routes
 	mux.HandleFunc("GET /api/health", handleHealth(db))
+	mux.Handle("POST /api/auth/register", registerLimiter.Handler(http.HandlerFunc(authHandler.Register)))
+	mux.Handle("POST /api/auth/login", loginLimiter.Handler(http.HandlerFunc(authHandler.Login)))
+	mux.HandleFunc("POST /api/auth/refresh", authHandler.Refresh)
+
+	// Protected routes
+	mux.Handle("GET /api/auth/me", middleware.JWTAuth(http.HandlerFunc(authHandler.Me)))
 
 	addr := ":" + port
 	log.Printf("server starting on %s", addr)
@@ -35,7 +53,8 @@ func main() {
 func connectDB() (*sql.DB, error) {
 	dsn := os.Getenv("DATABASE_URL")
 	if dsn == "" {
-		return nil, nil // DB optional; run without it
+		log.Println("DATABASE_URL not set — running without database")
+		return nil, nil
 	}
 	db, err := sql.Open("postgres", dsn)
 	if err != nil {
