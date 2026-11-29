@@ -157,7 +157,13 @@ func (h *CartHandler) StripeWebhook(w http.ResponseWriter, r *http.Request) {
 	}
 
 	whsec := os.Getenv("STRIPE_WEBHOOK_SECRET")
-	event, err := webhook.ConstructEvent(payload, sigHeader, whsec)
+
+	// The SDK pins API version 2024-06-20, but Stripe sends events with
+	// 2025-05-28.basil (or later). Without IgnoreAPIVersionMismatch,
+	// ConstructEvent rejects the event even though the signature is valid.
+	// Signature and timestamp verification are still enforced.
+	event, err := webhook.ConstructEventWithOptions(payload, sigHeader, whsec,
+		webhook.ConstructEventOptions{IgnoreAPIVersionMismatch: true})
 	if err != nil {
 		respondError(w, "invalid signature", http.StatusBadRequest)
 		return
