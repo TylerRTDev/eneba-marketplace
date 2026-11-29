@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Task 14 - feat/eneba-styling
+
+#### Changed
+- Comprehensive design system with CSS custom properties (design tokens)
+- Refined dark theme palette: `--bg-primary`, `--bg-card`, `--bg-input`, `--accent`, etc.
+- Typography: system font stack with proper weights and sizes
+- All components restyled: header, auth forms, product cards, filters, tables, buttons
+- Product cards: hover lift effect with shadow and border transition
+- Offers table: row hover highlight
+- Cart items: hover border highlight
+- Order cards: expandable accordion with status badges
+- Buttons: hover, active (scale), and disabled states
+- Skeleton loading: shimmer animation with proper background colors
+- Footer added to all pages
+- Responsive breakpoints for mobile (filter drawer, condensed tables)
+- Input and select focus states with accent border
+- Documented via CSS variables at the top of App.css
+
 ### Task 12 & 13 - feat/checkout-ui
 
 #### Added
