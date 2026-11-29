@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Task 5 - feat/catalog-frontend
+
+#### Added
+- Product grid with card layout and loading skeletons
+- Filter sidebar: platform, region, type, sort, price range
+- Pagination controls with page numbers and prev/next
+- URL sync — filter state reflected in query params (shareable/bookmarkable)
+- Mobile filter drawer with overlay
+- Empty state when no products match filters
+- Client-side routing for catalog page
+
 ### Task 4 - feat/product-catalog-api
 
 #### Added

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AuthPage } from './pages/AuthPage';
+import { CatalogPage } from './pages/CatalogPage';
 import './App.css';
 
 function Header() {
@@ -41,52 +42,79 @@ function Header() {
   );
 }
 
-function AppContent() {
+function Router() {
   const { user } = useAuth();
-  const path = window.location.pathname;
+  const [path, setPath] = useState(window.location.pathname);
 
-  // Simple client-side routing
-  const renderPage = () => {
-    if (path.startsWith('/auth')) {
-      return <AuthPage />;
-    }
+  useEffect(() => {
+    const handler = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', handler);
+    return () => window.removeEventListener('popstate', handler);
+  }, []);
 
-    if (user && path.startsWith('/account')) {
-      return (
-        <div className="page">
-          <h1>Account</h1>
-          <p>Order history and account settings (coming soon).</p>
-        </div>
-      );
-    }
+  // Intercept link clicks for client-side routing
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      const link = (e.target as HTMLElement).closest('a');
+      if (!link) return;
+      const href = link.getAttribute('href');
+      if (!href || href.startsWith('http') || href.startsWith('//') || href.startsWith('#')) return;
+      e.preventDefault();
+      window.history.pushState(null, '', href);
+      setPath(href);
+    };
+    document.addEventListener('click', handler);
+    return () => document.removeEventListener('click', handler);
+  }, []);
 
+  if (path.startsWith('/auth')) {
+    return <AuthPage />;
+  }
+
+  if (path.startsWith('/store')) {
+    return <CatalogPage />;
+  }
+
+  if (user && path.startsWith('/account')) {
     return (
       <div className="page">
-        <section className="hero">
-          <h1>Welcome to the Marketplace</h1>
-          <p>Browse games, gift cards, and more.</p>
-          <a href="/store" className="btn-primary">Browse Store</a>
-        </section>
-
-        <section className="section">
-          <h2>Top Games</h2>
-          <div className="placeholder-grid">
-            {['Minecraft', 'Elden Ring', 'Stardew Valley', 'Cyberpunk 2077'].map((name) => (
-              <div key={name} className="card-placeholder">
-                <div className="card-image" />
-                <div className="card-title">{name}</div>
-              </div>
-            ))}
-          </div>
-        </section>
+        <h1>Account</h1>
+        <p>Order history and account settings (coming soon).</p>
       </div>
     );
-  };
+  }
 
+  // Homepage
+  return (
+    <div className="page">
+      <section className="hero">
+        <h1>Welcome to the Marketplace</h1>
+        <p>Browse games, gift cards, and more.</p>
+        <a href="/store" className="btn-primary">Browse Store</a>
+      </section>
+
+      <section className="section">
+        <h2>Top Games</h2>
+        <div className="placeholder-grid">
+          {['Minecraft', 'Elden Ring', 'Stardew Valley', 'Cyberpunk 2077'].map((name) => (
+            <div key={name} className="card-placeholder">
+              <div className="card-image" />
+              <div className="card-title">{name}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function AppContent() {
   return (
     <div className="app">
       <Header />
-      <main>{renderPage()}</main>
+      <main>
+        <Router />
+      </main>
     </div>
   );
 }

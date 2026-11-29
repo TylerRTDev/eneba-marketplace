@@ -41,6 +41,79 @@ export interface AuthResponse {
   refresh_token: string;
 }
 
+export interface Product {
+  id: number;
+  name: string;
+  slug: string;
+  description: string;
+  category_id: number | null;
+  image_url: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Offer {
+  id: number;
+  seller_id: number;
+  seller_name: string;
+  price: number;
+  region: string;
+  platform: string;
+  stock: number;
+}
+
+export interface ProductWithOffers extends Product {
+  offers: Offer[];
+}
+
+export interface PaginatedProducts {
+  products: Product[];
+  total: number;
+  page: number;
+  per_page: number;
+  total_pages: number;
+}
+
+export interface Category {
+  id: number;
+  name: string;
+  slug: string;
+  parent_id: number | null;
+}
+
+export interface SortOption {
+  value: string;
+  label: string;
+}
+
+export interface FilterOptions {
+  platforms: string[];
+  regions: string[];
+  types: Category[];
+  sorts: SortOption[];
+}
+
+export interface ProductsQuery {
+  platform?: string;
+  region?: string;
+  type?: string;
+  min_price?: number;
+  max_price?: number;
+  sort?: string;
+  page?: number;
+  per_page?: number;
+}
+
+function queryString(params: ProductsQuery): string {
+  const parts: string[] = [];
+  for (const [key, val] of Object.entries(params)) {
+    if (val !== undefined && val !== '' && val !== null) {
+      parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(val))}`);
+    }
+  }
+  return parts.length ? '?' + parts.join('&') : '';
+}
+
 export const api = {
   register: (email: string, password: string) =>
     request<AuthResponse>('/api/auth/register', {
@@ -64,4 +137,14 @@ export const api = {
     request<User>('/api/auth/me', { token }),
 
   health: () => request<{ status: string }>('/api/health'),
+
+  listProducts: (query: ProductsQuery) =>
+    request<PaginatedProducts>(`/api/products${queryString(query)}`),
+
+  getProduct: (slug: string) =>
+    request<ProductWithOffers>(`/api/products/${slug}`),
+
+  listCategories: () => request<Category[]>('/api/categories'),
+
+  getFilterOptions: () => request<FilterOptions>('/api/filter-options'),
 };
