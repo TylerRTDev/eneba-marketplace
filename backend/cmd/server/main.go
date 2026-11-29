@@ -132,7 +132,11 @@ func runMigrations(db *sql.DB) error {
 		return err
 	}
 
-	files, err := filepath.Glob("migrations/*.up.sql")
+	migrationsDir := os.Getenv("MIGRATIONS_DIR")
+	if migrationsDir == "" {
+		migrationsDir = "migrations"
+	}
+	files, err := filepath.Glob(filepath.Join(migrationsDir, "*.up.sql"))
 	if err != nil {
 		return err
 	}

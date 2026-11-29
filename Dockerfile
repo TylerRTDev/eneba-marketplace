@@ -20,7 +20,9 @@ RUN apk add --no-cache ca-certificates
 COPY --from=backend-builder /app/server /server
 COPY --from=backend-builder /app/migrate /migrate
 COPY --from=backend-builder /app/seed /seed
+COPY --from=backend-builder /build/migrations /migrations
 COPY --from=frontend-builder /build/dist /frontend-dist
+WORKDIR /
 EXPOSE 8080
 ENV FRONTEND_DIST=/frontend-dist
 CMD ["/server"]
