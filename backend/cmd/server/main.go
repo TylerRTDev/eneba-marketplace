@@ -187,15 +187,15 @@ func runSeed(db *sql.DB) error {
 		return nil
 	}
 
-	_ = db.Exec(`INSERT INTO categories (name, slug) VALUES ('Games', 'games') ON CONFLICT (slug) DO NOTHING`)
-	_ = db.Exec(`INSERT INTO categories (name, slug) VALUES ('Gift Cards', 'gift-cards') ON CONFLICT (slug) DO NOTHING`)
-	_ = db.Exec(`INSERT INTO categories (name, slug) VALUES ('DLC', 'dlc') ON CONFLICT (slug) DO NOTHING`)
-	_ = db.Exec(`INSERT INTO categories (name, slug) VALUES ('Subscriptions', 'subscriptions') ON CONFLICT (slug) DO NOTHING`)
+	if _, err := db.Exec(`INSERT INTO categories (name, slug) VALUES ('Games', 'games') ON CONFLICT (slug) DO NOTHING`); err != nil {}
+	if _, err := db.Exec(`INSERT INTO categories (name, slug) VALUES ('Gift Cards', 'gift-cards') ON CONFLICT (slug) DO NOTHING`); err != nil {}
+	if _, err := db.Exec(`INSERT INTO categories (name, slug) VALUES ('DLC', 'dlc') ON CONFLICT (slug) DO NOTHING`); err != nil {}
+	if _, err := db.Exec(`INSERT INTO categories (name, slug) VALUES ('Subscriptions', 'subscriptions') ON CONFLICT (slug) DO NOTHING`); err != nil {}
 
-	_ = db.Exec(`INSERT INTO sellers (name, slug) VALUES ('GameKey Direct', 'gamekey-direct') ON CONFLICT (slug) DO NOTHING`)
-	_ = db.Exec(`INSERT INTO sellers (name, slug) VALUES ('Digital Store', 'digital-store') ON CONFLICT (slug) DO NOTHING`)
-	_ = db.Exec(`INSERT INTO sellers (name, slug) VALUES ('KeyHub', 'keyhub') ON CONFLICT (slug) DO NOTHING`)
-	_ = db.Exec(`INSERT INTO sellers (name, slug) VALUES ('Gamer Paradise', 'gamer-paradise') ON CONFLICT (slug) DO NOTHING`)
+	if _, err := db.Exec(`INSERT INTO sellers (name, slug) VALUES ('GameKey Direct', 'gamekey-direct') ON CONFLICT (slug) DO NOTHING`); err != nil {}
+	if _, err := db.Exec(`INSERT INTO sellers (name, slug) VALUES ('Digital Store', 'digital-store') ON CONFLICT (slug) DO NOTHING`); err != nil {}
+	if _, err := db.Exec(`INSERT INTO sellers (name, slug) VALUES ('KeyHub', 'keyhub') ON CONFLICT (slug) DO NOTHING`); err != nil {}
+	if _, err := db.Exec(`INSERT INTO sellers (name, slug) VALUES ('Gamer Paradise', 'gamer-paradise') ON CONFLICT (slug) DO NOTHING`); err != nil {}
 
 	log.Println("seed data loaded (if not already present)")
 	return nil
