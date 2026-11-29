@@ -789,6 +789,168 @@
   }
 }
 
+/* ── Cart ── */
+.cart-items {
+  margin-bottom: 1.5rem;
+}
+
+.cart-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: #1a1a2e;
+  border: 1px solid #333;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+}
+
+.cart-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cart-item-name {
+  margin: 0 0 0.25rem 0;
+  font-size: 1rem;
+}
+
+.cart-item-details {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #888;
+}
+
+.cart-item-price {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #e94560;
+  white-space: nowrap;
+}
+
+.cart-item-remove {
+  font-size: 0.85rem;
+}
+
+.cart-loading {
+  margin-bottom: 1.5rem;
+}
+
+.cart-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  background: #1a1a2e;
+  border: 1px solid #333;
+  border-radius: 8px;
+}
+
+.cart-total {
+  font-size: 1.2rem;
+}
+
+.cart-total-price {
+  font-weight: 700;
+  color: #e94560;
+  margin-left: 0.5rem;
+}
+
+/* ── Orders ── */
+.order-list {
+  margin-top: 1.5rem;
+}
+
+.order-card {
+  background: #1a1a2e;
+  border: 1px solid #333;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+  overflow: hidden;
+}
+
+.order-card-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: inherit;
+}
+
+.order-card-header:hover {
+  background: rgba(255,255,255,0.03);
+}
+
+.order-card-summary {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.order-id {
+  font-weight: 600;
+}
+
+.order-status {
+  font-size: 0.85rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+}
+
+.order-paid {
+  background: #1b3d1b;
+  color: #4caf50;
+}
+
+.order-pending {
+  background: #3d3d1b;
+  color: #ffc107;
+}
+
+.order-cancelled {
+  background: #3d1b1b;
+  color: #f44336;
+}
+
+.order-total {
+  color: #e94560;
+  font-weight: 600;
+}
+
+.order-date {
+  color: #888;
+  font-size: 0.85rem;
+}
+
+.order-expand {
+  color: #888;
+}
+
+.order-card-body {
+  padding: 0 1rem 1rem;
+  border-top: 1px solid #333;
+}
+
+.order-key-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.order-key {
+  font-family: monospace;
+  font-size: 0.85rem;
+  background: #16213e;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  color: #4caf50;
+}
+
 /* ── Responsive ── */
 @media (max-width: 768px) {
   .header-nav {

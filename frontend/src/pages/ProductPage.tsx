@@ -1,11 +1,15 @@
 import { useState, useEffect } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { addToCart } from '../api/checkout';
 import { api, type ProductWithOffers } from '../api/client';
 
 export function ProductPage() {
+  const { user } = useAuth();
   const slug = window.location.pathname.replace('/products/', '');
   const [product, setProduct] = useState<ProductWithOffers | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [addingId, setAddingId] = useState<number | null>(null);
 
   useEffect(() => {
     setLoading(true);
@@ -130,10 +134,18 @@ export function ProductPage() {
                   <td>
                     <button
                       className="btn-primary btn-small"
-                      disabled={offer.stock <= 0}
-                      onClick={() => alert('Cart coming in Task 11')}
+                      disabled={offer.stock <= 0 || addingId === offer.id}
+                      onClick={async () => {
+                        if (!user) { window.location.href = '/auth'; return; }
+                        setAddingId(offer.id);
+                        try {
+                          await addToCart(offer.id);
+                          window.location.href = '/cart';
+                        } catch {}
+                        setAddingId(null);
+                      }}
                     >
-                      Add to Cart
+                      {addingId === offer.id ? 'Adding...' : 'Add to Cart'}
                     </button>
                   </td>
                 </tr>

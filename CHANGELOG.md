@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Task 12 & 13 - feat/checkout-ui
+
+#### Added
+- Cart page: view items, remove items, total display
+- Add to Cart button wired on product page (redirects to auth if not logged in)
+- Checkout flow: place order → order confirmation with order ID
+- Order history page: list orders, expand to view digital keys with copy button
+- Loading skeletons, empty states, error handling for all commerce pages
+- Header links: Cart and Account for authenticated users
+
 ### Task 11 - feat/cart-checkout-api
 
 #### Added

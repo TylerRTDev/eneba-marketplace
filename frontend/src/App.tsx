@@ -5,6 +5,8 @@ import { CatalogPage } from './pages/CatalogPage';
 import { ProductPage } from './pages/ProductPage';
 import { SearchPage } from './pages/SearchPage';
 import { HomePage } from './pages/HomePage';
+import { CartPage } from './pages/CartPage';
+import { OrderHistoryPage } from './pages/OrderHistoryPage';
 import './App.css';
 
 function Header() {
@@ -41,7 +43,8 @@ function Header() {
           <a href="/store">Store</a>
           {user ? (
             <>
-              <a href="/account/orders">Orders</a>
+              <a href="/cart">Cart</a>
+              <a href="/account">Account</a>
               <span className="header-user">{user.email}</span>
               <button onClick={logout} className="btn-link">Sign Out</button>
             </>
@@ -103,11 +106,19 @@ function Router() {
     return <SearchPage />;
   }
 
+  if (path.startsWith('/cart')) {
+    return <CartPage />;
+  }
+
   if (user && path.startsWith('/account')) {
+    const orderPath = path.startsWith('/account/orders');
+    if (orderPath) {
+      return <OrderHistoryPage />;
+    }
     return (
       <div className="page">
         <h1>Account</h1>
-        <p>Order history and account settings (coming soon).</p>
+        <p>Account settings coming soon.</p>
       </div>
     );
   }
