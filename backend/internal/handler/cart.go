@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 
@@ -155,7 +156,8 @@ func (h *CartHandler) StripeWebhook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	event, err := webhook.ConstructEvent(payload, sigHeader, "")
+	whsec := os.Getenv("STRIPE_WEBHOOK_SECRET")
+	event, err := webhook.ConstructEvent(payload, sigHeader, whsec)
 	if err != nil {
 		respondError(w, "invalid signature", http.StatusBadRequest)
 		return
