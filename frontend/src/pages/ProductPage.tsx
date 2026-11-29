@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { addToCart } from '../api/checkout';
-import { api, type ProductWithOffers } from '../api/client';
+import { api, type ProductWithOffers, type Offer } from '../api/client';
 
 export function ProductPage() {
   const { user } = useAuth();
@@ -10,6 +10,8 @@ export function ProductPage() {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [addingId, setAddingId] = useState<number | null>(null);
+  const [addedToCart, setAddedToCart] = useState(false);
+  const [cartItemCount, setCartItemCount] = useState(0);
 
   useEffect(() => {
     setLoading(true);
@@ -28,9 +30,9 @@ export function ProductPage() {
     return (
       <div className="page product-page">
         <div className="product-loading">
-          <div className="skeleton product-image-skeleton" />
-          <div className="skeleton product-title-skeleton" />
-          <div className="skeleton product-desc-skeleton" />
+          <div className="skeleton" style={{ width: '260px', height: '180px', marginBottom: '1rem' }} />
+          <div className="skeleton" style={{ width: '60%', height: '1.5rem' }} />
+          <div className="skeleton" style={{ width: '80%', height: '1rem' }} />
         </div>
       </div>
     );
@@ -41,125 +43,119 @@ export function ProductPage() {
       <div className="page product-page">
         <div className="empty-state">
           <h3>Product not found</h3>
-          <p>The product you're looking for doesn't exist or has been removed.</p>
-          <a href="/store" className="btn-primary" style={{ marginTop: '1rem', display: 'inline-block' }}>
-            Browse Store
-          </a>
+          <p>The product you're looking for doesn't exist.</p>
+          <a href="/store" className="btn-primary">Browse Store</a>
         </div>
       </div>
     );
   }
 
-  // Group offers by region + platform for display
-  const groupedOffers = product.offers.reduce<Record<string, typeof product.offers>>((acc, offer) => {
-    const key = `${offer.region}|${offer.platform}`;
-    if (!acc[key]) acc[key] = [];
-    acc[key].push(offer);
-    return acc;
-  }, {});
+  // Find cheapest offer for featured panel
+  const sorted = [...product.offers].sort((a, b) => a.price - b.price);
+  const featuredOffer = sorted[0];
+  const otherOffers = sorted.slice(1);
 
-  const minPrice = Math.min(...product.offers.map((o) => o.price));
+  const handleAddToCart = async (offer: Offer) => {
+    if (!user) { window.location.href = '/auth'; return; }
+    setAddingId(offer.id);
+    try {
+      await addToCart(offer.id);
+      setAddedToCart(true);
+      setCartItemCount(prev => prev + 1);
+    } catch {}
+    setAddingId(null);
+  };
+
+  const closeModal = () => {
+    setAddedToCart(false);
+  };
 
   return (
     <div className="page product-page">
-      {/* Breadcrumb */}
-      <nav className="breadcrumb">
-        <a href="/">Home</a>
-        <span className="breadcrumb-sep">/</span>
-        <a href="/store">Store</a>
-        <span className="breadcrumb-sep">/</span>
-        <span>{product.name}</span>
-      </nav>
+      <div className="product-detail-layout">
+        {/* Left: cover image + details */}
+        <div className="product-detail-left">
+          <div className="product-detail-image">
+            {product.image_url ? (
+              <img src={product.image_url} alt={product.name} />
+            ) : (
+              <div className="product-detail-placeholder" />
+            )}
+          </div>
 
-      <div className="product-detail">
-        {/* Image */}
-        <div className="product-detail-image">
-          {product.image_url ? (
-            <img src={product.image_url} alt={product.name} />
-          ) : (
-            <div className="product-detail-placeholder" />
-          )}
+          <h1 className="product-detail-title">{product.name}</h1>
+
+          <div className="product-detail-info-list">
+            <div className="info-row">
+              <span className="info-icon">🌍</span>
+              <span className="info-label">Region</span>
+              <span className="info-value"><span className="region-badge ok">Global</span></span>
+            </div>
+            <div className="info-row">
+              <span className="info-icon">💻</span>
+              <span className="info-label">Platform</span>
+              <span className="info-value">Steam</span>
+            </div>
+            <div className="info-row">
+              <span className="info-icon">🔑</span>
+              <span className="info-label">Digital Key</span>
+              <span className="info-value">Instant delivery</span>
+            </div>
+          </div>
         </div>
 
-        {/* Info */}
-        <div className="product-detail-info">
-          <h1 className="product-detail-title">{product.name}</h1>
-          <p className="product-detail-desc">{product.description}</p>
+        {/* Right: featured offer panel */}
+        <div className="product-detail-right">
+          {featuredOffer && (
+            <div className="featured-offer">
+              <div className="featured-offer-header">Featured offer</div>
+              <div className="featured-offer-price">£{featuredOffer.price.toFixed(2)}</div>
 
-          {product.offers.length > 0 && (
-            <div className="product-detail-price-summary">
-              <span className="product-detail-from">From</span>
-              <span className="product-detail-price">€{minPrice.toFixed(2)}</span>
+              <button className="btn-primary" style={{ width: '100%', marginBottom: '0.5rem' }}
+                onClick={() => handleAddToCart(featuredOffer)}
+                disabled={addingId === featuredOffer.id}>
+                {addingId === featuredOffer.id ? 'Adding...' : 'Buy now'}
+              </button>
+
+              <div className="other-offers-count">
+                +{otherOffers.length} offer{otherOffers.length !== 1 ? 's' : ''} from £{otherOffers.length > 0 ? Math.min(...otherOffers.map(o => o.price)).toFixed(2) : '—'}
+              </div>
             </div>
           )}
 
-          <p className="product-detail-offers-count">
-            {product.offers.length} offer{product.offers.length !== 1 ? 's' : ''} available
-          </p>
+          {/* Recommended offers */}
+          {otherOffers.length > 0 && (
+            <div className="recommended-offers">
+              <div className="recommended-offers-header">Recommended offers</div>
+              {otherOffers.slice(0, 5).map((offer) => (
+                <div key={offer.id} className="recommended-offer-row">
+                  <div className="recommended-offer-seller">{offer.seller_name}</div>
+                  <div className="recommended-offer-price">£{offer.price.toFixed(2)}</div>
+                  <button className="btn-outline btn-small" onClick={() => handleAddToCart(offer)}
+                    disabled={addingId === offer.id}>
+                    Buy now
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Offers table */}
-      <section className="product-offers">
-        <h2>Available Offers</h2>
-
-        {Object.entries(groupedOffers).length === 0 ? (
-          <div className="empty-state" style={{ padding: '2rem' }}>
-            <p>No offers available for this product yet.</p>
+      {/* Add-to-cart modal overlay */}
+      {addedToCart && (
+        <div className="modal-overlay" onClick={closeModal}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-check">✓</div>
+            <div className="modal-title">Added to cart</div>
+            <div className="modal-subtitle">You have {cartItemCount} item{cartItemCount !== 1 ? 's' : ''} in your cart</div>
+            <div className="modal-actions">
+              <button className="btn-primary" onClick={closeModal}>Continue shopping</button>
+              <a href="/cart" className="btn-outline" style={{ marginLeft: '0.5rem' }}>View cart</a>
+            </div>
           </div>
-        ) : (
-          <table className="offers-table">
-            <thead>
-              <tr>
-                <th>Seller</th>
-                <th>Region</th>
-                <th>Platform</th>
-                <th>Price</th>
-                <th>Stock</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {product.offers.map((offer) => (
-                <tr key={offer.id}>
-                  <td className="offers-seller">{offer.seller_name}</td>
-                  <td>{offer.region}</td>
-                  <td>{offer.platform}</td>
-                  <td className="offers-price">€{offer.price.toFixed(2)}</td>
-                  <td>
-                    <span className={`offers-stock ${offer.stock > 0 ? 'in-stock' : 'out-of-stock'}`}>
-                      {offer.stock > 0 ? 'In Stock' : 'Out of Stock'}
-                    </span>
-                  </td>
-                  <td>
-                    <button
-                      className="btn-primary btn-small"
-                      disabled={offer.stock <= 0 || addingId === offer.id}
-                      onClick={async () => {
-                        if (!user) { window.location.href = '/auth'; return; }
-                        setAddingId(offer.id);
-                        try {
-                          await addToCart(offer.id);
-                          window.location.href = '/cart';
-                        } catch {}
-                        setAddingId(null);
-                      }}
-                    >
-                      {addingId === offer.id ? 'Adding...' : 'Add to Cart'}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
-
-      {/* Related (placeholder) */}
-      <section className="product-related">
-        <h2>Related Products</h2>
-        <p className="text-muted">Related products coming soon.</p>
-      </section>
+        </div>
+      )}
     </div>
   );
 }

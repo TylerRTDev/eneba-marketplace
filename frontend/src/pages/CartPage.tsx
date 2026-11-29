@@ -39,7 +39,6 @@ export function CartPage() {
     setError('');
     try {
       const session = await createCheckoutSession();
-      // Redirect to Stripe Checkout
       window.location.href = session.url;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Checkout failed');
@@ -53,9 +52,8 @@ export function CartPage() {
       <div className="page">
         <div className="empty-state">
           <h3>Sign in to view your cart</h3>
-          <a href="/auth" className="btn-primary" style={{ marginTop: '1rem', display: 'inline-block' }}>
-            Sign In
-          </a>
+          <p>Please log in to see items in your cart.</p>
+          <a href="/auth" className="btn-primary">Sign In</a>
         </div>
       </div>
     );
@@ -63,60 +61,69 @@ export function CartPage() {
 
   return (
     <div className="page">
-      <h1>Shopping Cart</h1>
+      <div className="cart-layout">
+        {/* Left: My cart */}
+        <div className="cart-items-panel">
+          <h1 className="cart-heading">My cart</h1>
 
-      {error && <div className="auth-error">{error}</div>}
+          {error && <div style={{ color: 'var(--error)', marginBottom: '0.5rem' }}>{error}</div>}
 
-      {loading ? (
-        <div className="cart-loading">
-          {Array.from({ length: 3 }, (_, i) => (
-            <div key={i} className="skeleton" style={{ height: '4rem', marginBottom: '0.5rem', borderRadius: '8px' }} />
-          ))}
-        </div>
-      ) : items.length === 0 ? (
-        <div className="empty-state" style={{ padding: '3rem 0' }}>
-          <p>Your cart is empty.</p>
-          <a href="/store" className="btn-primary" style={{ marginTop: '1rem', display: 'inline-block' }}>
-            Browse Store
-          </a>
-        </div>
-      ) : (
-        <>
-          <div className="cart-items">
-            {items.map((item) => (
-              <div key={item.id} className="cart-item">
-                <div className="cart-item-info">
-                  <h3 className="cart-item-name">{item.product_name}</h3>
-                  <p className="cart-item-details">
-                    {item.seller_name} · {item.platform} · {item.region}
-                  </p>
+          {loading ? (
+            <div>
+              {Array.from({ length: 2 }, (_, i) => (
+                <div key={i} className="skeleton" style={{ height: '3rem', marginBottom: '0.5rem' }} />
+              ))}
+            </div>
+          ) : items.length === 0 ? (
+            <div className="empty-state" style={{ padding: '2rem 0' }}>
+              <p>Your cart is empty.</p>
+              <a href="/store" className="btn-primary">Browse Store</a>
+            </div>
+          ) : (
+            <div className="cart-item-rows">
+              {items.map((item) => (
+                <div key={item.id} className="cart-item-row">
+                  <div className="cart-item-row-info">
+                    <div className="cart-item-row-name">{item.product_name}</div>
+                    <div className="cart-item-row-detail">
+                      {item.seller_name} · {item.platform} · {item.region}
+                    </div>
+                  </div>
+                  <div className="cart-item-row-price">£{item.price.toFixed(2)}</div>
+                  <button className="cart-item-row-remove" onClick={() => handleRemove(item.id)}>
+                    ✕
+                  </button>
                 </div>
-                <div className="cart-item-price">€{item.price.toFixed(2)}</div>
-                <button
-                  className="btn-link cart-item-remove"
-                  onClick={() => handleRemove(item.id)}
-                >
-                  Remove
-                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Right: Summary panel */}
+        <div className="cart-summary-panel">
+          <h2 className="cart-summary-heading">Summary</h2>
+
+          <div className="cart-summary-rows">
+            {items.map((item) => (
+              <div key={item.id} className="cart-summary-row">
+                <span className="cart-summary-label">{item.product_name}</span>
+                <span className="cart-summary-value">£{item.price.toFixed(2)}</span>
               </div>
             ))}
           </div>
 
-          <div className="cart-summary">
-            <div className="cart-total">
-              <span>Total</span>
-              <span className="cart-total-price">€{total.toFixed(2)}</span>
-            </div>
-            <button
-              className="btn-primary"
-              onClick={handleCheckout}
-              disabled={checkingOut || items.length === 0}
-            >
-              {checkingOut ? 'Processing...' : 'Proceed to Checkout'}
-            </button>
+          <div className="cart-summary-total">
+            <span className="cart-summary-total-label">Total</span>
+            <span className="cart-summary-total-value">£{total.toFixed(2)}</span>
           </div>
-        </>
-      )}
+
+          <button className="btn-primary" style={{ width: '100%' }}
+            onClick={handleCheckout}
+            disabled={checkingOut || items.length === 0}>
+            {checkingOut ? 'Processing...' : 'Proceed to checkout'}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
