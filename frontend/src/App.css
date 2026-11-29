@@ -353,19 +353,21 @@ main {
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
 }
 
 .form-group label {
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   font-weight: 600;
+  padding: 0.15rem 0;
 }
 
 .form-group input {
-  padding: 0.5rem 0.65rem;
+  padding: 0.6rem 0.75rem;
   border: 1px solid var(--border);
   background: transparent;
   color: var(--text-primary);
@@ -376,6 +378,10 @@ main {
 .form-group input:focus {
   outline: none;
   border-color: var(--accent);
+}
+
+.auth-form form .form-group:last-child {
+  margin-bottom: 0.5rem;
 }
 
 .auth-error {
