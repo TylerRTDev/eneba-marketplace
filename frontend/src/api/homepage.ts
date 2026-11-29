@@ -13,9 +13,14 @@ export interface HomepageBlock {
   enabled: boolean;
 }
 
+const HOME_API = import.meta.env.VITE_API_URL;
+
+function homeURL(): string {
+  return (HOME_API || 'http://192.168.0.11:4000') + '/api/homepage';
+}
+
 export async function fetchHomepage(): Promise<HomepageBlock[]> {
-  const base = import.meta.env.VITE_API_URL || 'http://localhost:8080';
-  const res = await fetch(`${base}/api/homepage`);
+  const res = await fetch(homeURL());
   if (!res.ok) throw new Error('Failed to load homepage');
   return res.json();
 }

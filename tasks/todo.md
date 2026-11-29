@@ -329,6 +329,82 @@
 
 **Estimated scope:** Medium (3-5 files)
 
+### Task 17 — Stripe Checkout Integration
+**Description:** Replace simulated payment with real Stripe test-mode integration. Cart and checkout flow remain the same but payment is processed via Stripe's API.
+
+**Acceptance criteria:**
+- [ ] Stripe secret key configured via `STRIPE_SECRET_KEY` environment variable
+- [ ] Backend creates a Stripe PaymentIntent on checkout
+- [ ] Frontend shows Stripe payment form (Stripe Elements or Checkout) at checkout
+- [ ] Payment succeeds in test mode with test card numbers
+- [ ] Order is marked as `paid` only after Stripe confirms successful payment
+- [ ] Failed payments show appropriate error messages
+- [ ] Stripe webhook endpoint for payment confirmation (optional)
+- [ ] No real money involved — Stripe test mode only
+
+**Dependencies:** Task 11, Task 12
+
+**Estimated scope:** Medium (3-5 files)
+
+### Task 18 — Frontend UI Redesign (Eneba Design Alignment)
+
+**Description:** Comprehensive frontend UI rework to match eneba.com design reference more closely. Includes typography, spacing, component design, interactions, and responsive layout.
+
+**Acceptance criteria:**
+- [ ] Typography matches eneba.com (font family, sizes, weights, letter-spacing)
+- [ ] Color palette refined against captured design reference
+- [ ] Product cards redesigned to match eneba.com card style and proportions
+- [ ] Header and footer redesigned to match eneba.com layout and styling
+- [ ] Banner/carousel component for homepage hero
+- [ ] Horizontal scrolling product rows (eneba.com style)
+- [ ] Filter sidebar updated to match eneba.com store filter design
+- [ ] Button, input, dropdown, and table styling aligned with eneba.com
+- [ ] Mobile responsive: filter drawer, card grid, header navigation
+- [ ] Loading states, empty states, error states match design language
+- [ ] Micro-interactions: hover states, transitions, loading animations
+- [ ] CSS architecture documented with design tokens
+
+**Dependencies:** Task 5, 6, 8, 10, 12, 14
+
+**Estimated scope:** Large (5-8 files)
+
+### Task 19 — Account Page (Orders, Settings, Profile)
+**Description:** Build a dedicated account page for authenticated users with order history view, order detail view, and account settings (email, password change).
+
+**Acceptance criteria:**
+- [ ] `/account` page shows user profile summary (email, member since date)
+- [ ] `/account/orders` lists all past orders with date, total, status
+- [ ] `/account/orders/:id` shows order detail with purchased items and digital keys
+- [ ] `/account/settings` shows email (read-only) and password change form
+- [ ] Password change: current password + new password + confirm, with validation
+- [ ] Loading skeleton for all sections
+- [ ] Empty state when no orders exist
+- [ ] Auth-gated: unauthenticated users redirected to login
+- [ ] Backend endpoint for password change (`PUT /api/auth/password`)
+
+**Dependencies:** Task 3, Task 11, Task 13
+
+**Estimated scope:** Medium (3-5 files)
+**Description:** Comprehensive frontend UI rework to match eneba.com design reference more closely. Includes typography, spacing, component design, interactions, and responsive layout.
+
+**Acceptance criteria:**
+- [ ] Typography matches eneba.com (font family, sizes, weights, letter-spacing)
+- [ ] Color palette refined against captured design reference
+- [ ] Product cards redesigned to match eneba.com card style and proportions
+- [ ] Header and footer redesigned to match eneba.com layout and styling
+- [ ] Banner/carousel component for homepage hero
+- [ ] Horizontal scrolling product rows (eneba.com style)
+- [ ] Filter sidebar updated to match eneba.com store filter design
+- [ ] Button, input, dropdown, and table styling aligned with eneba.com
+- [ ] Mobile responsive: filter drawer, card grid, header navigation
+- [ ] Loading states, empty states, error states match design language
+- [ ] Micro-interactions: hover states, transitions, loading animations
+- [ ] CSS architecture documented with design tokens
+
+**Dependencies:** Task 5, 6, 8, 10, 12, 14
+
+**Estimated scope:** Large (5-8 files)
+
 ---
 
 ## Parallel Testing Tracks

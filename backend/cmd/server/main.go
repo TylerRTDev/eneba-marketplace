@@ -33,6 +33,7 @@ func main() {
 	searchHandler := handler.NewSearchHandler(db)
 	homepageHandler := handler.NewHomepageHandler(db)
 	cartHandler := handler.NewCartHandler(db)
+	accountHandler := handler.NewAccountHandler(db)
 	loginLimiter := middleware.NewRateLimiter(5, 1*time.Minute)
 	registerLimiter := middleware.NewRateLimiter(3, 1*time.Hour)
 
@@ -57,13 +58,17 @@ func main() {
 	mux.Handle("POST /api/checkout", middleware.JWTAuth(http.HandlerFunc(cartHandler.Checkout)))
 	mux.Handle("GET /api/orders", middleware.JWTAuth(http.HandlerFunc(cartHandler.ListOrders)))
 	mux.Handle("GET /api/orders/{id}", middleware.JWTAuth(http.HandlerFunc(cartHandler.GetOrder)))
+	mux.Handle("PUT /api/auth/password", middleware.JWTAuth(http.HandlerFunc(accountHandler.ChangePassword)))
 
 	// Protected routes
 	mux.Handle("GET /api/auth/me", middleware.JWTAuth(http.HandlerFunc(authHandler.Me)))
 
+	// Wrap with CORS middleware
+	handler := middleware.CORS(mux)
+
 	addr := ":" + port
 	log.Printf("server starting on %s", addr)
-	if err := http.ListenAndServe(addr, mux); err != nil {
+	if err := http.ListenAndServe(addr, handler); err != nil {
 		log.Fatalf("server failed: %v", err)
 	}
 }

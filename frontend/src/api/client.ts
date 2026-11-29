@@ -1,4 +1,9 @@
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+const ENV_API = import.meta.env.VITE_API_URL;
+
+function apiURL(path: string): string {
+  if (ENV_API) return ENV_API + path;
+  return 'http://192.168.0.11:4000' + path;
+}
 
 interface RequestOptions {
   method?: string;
@@ -15,7 +20,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     headers['Authorization'] = `Bearer ${options.token}`;
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetch(apiURL(path), {
     method: options.method || 'GET',
     headers,
     body: options.body ? JSON.stringify(options.body) : undefined,
@@ -104,16 +109,6 @@ export interface ProductsQuery {
   per_page?: number;
 }
 
-function queryString(params: ProductsQuery): string {
-  const parts: string[] = [];
-  for (const [key, val] of Object.entries(params)) {
-    if (val !== undefined && val !== '' && val !== null) {
-      parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(val))}`);
-    }
-  }
-  return parts.length ? '?' + parts.join('&') : '';
-}
-
 export interface SearchResult {
   id: number;
   name: string;
@@ -122,6 +117,16 @@ export interface SearchResult {
   min_price: number;
   platforms: string;
   similarity: number;
+}
+
+function queryString(params: ProductsQuery): string {
+  const parts: string[] = [];
+  for (const [key, val] of Object.entries(params)) {
+    if (val !== undefined && val !== '' && val !== null) {
+      parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(val))}`);
+    }
+  }
+  return parts.length ? '?' + parts.join('&') : '';
 }
 
 export const api = {
@@ -149,14 +154,14 @@ export const api = {
   health: () => request<{ status: string }>('/api/health'),
 
   listProducts: (query: ProductsQuery) =>
-    request<PaginatedProducts>(`/api/products${queryString(query)}`),
+    request<PaginatedProducts>('/api/products' + queryString(query)),
 
   getProduct: (slug: string) =>
-    request<ProductWithOffers>(`/api/products/${slug}`),
+    request<ProductWithOffers>('/api/products/' + slug),
 
   listCategories: () => request<Category[]>('/api/categories'),
 
   getFilterOptions: () => request<FilterOptions>('/api/filter-options'),
 
-  search: (q: string) => request<SearchResult[]>(`/api/search?q=${encodeURIComponent(q)}`),
+  search: (q: string) => request<SearchResult[]>('/api/search?q=' + encodeURIComponent(q)),
 };

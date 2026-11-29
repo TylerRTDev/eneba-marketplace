@@ -58,3 +58,11 @@ func (s *UserStore) GetByID(id int64) (*User, error) {
 	}
 	return user, nil
 }
+
+func (s *UserStore) UpdatePassword(id int64, passwordHash string) error {
+	_, err := s.db.Exec(
+		`UPDATE users SET password_hash = $1, updated_at = NOW() WHERE id = $2`,
+		passwordHash, id,
+	)
+	return err
+}

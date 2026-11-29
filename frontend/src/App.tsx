@@ -6,7 +6,7 @@ import { ProductPage } from './pages/ProductPage';
 import { SearchPage } from './pages/SearchPage';
 import { HomePage } from './pages/HomePage';
 import { CartPage } from './pages/CartPage';
-import { OrderHistoryPage } from './pages/OrderHistoryPage';
+import { AccountPage } from './pages/AccountPage';
 import './App.css';
 
 function Header() {
@@ -66,7 +66,6 @@ function Header() {
 }
 
 function Router() {
-  const { user } = useAuth();
   const [path, setPath] = useState(window.location.pathname);
 
   useEffect(() => {
@@ -110,17 +109,8 @@ function Router() {
     return <CartPage />;
   }
 
-  if (user && path.startsWith('/account')) {
-    const orderPath = path.startsWith('/account/orders');
-    if (orderPath) {
-      return <OrderHistoryPage />;
-    }
-    return (
-      <div className="page">
-        <h1>Account</h1>
-        <p>Account settings coming soon.</p>
-      </div>
-    );
+  if (path.startsWith('/account')) {
+    return <AccountPage />;
   }
 
   // Homepage

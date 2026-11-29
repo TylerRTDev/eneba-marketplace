@@ -50,6 +50,11 @@ A digital game key marketplace web application styled after eneba.com. Buyers br
 - Task 15: Deployment to Render — Dockerfile/render.yaml, env config, seed data
 - Task 16: Final testing sweep — full test suite pass, manual QA
 
+### Phase 7: Extension & Refinement
+- Task 17: Stripe checkout integration — replace simulated payment with real Stripe test-mode
+- Task 18: Frontend UI redesign — comprehensive visual alignment to eneba.com design reference
+- Task 19: Account page — orders view, order detail, settings, password change
+
 ### Parallel Testing Tracks
 | Track | ID | Description |
 |-------|----|-------------|

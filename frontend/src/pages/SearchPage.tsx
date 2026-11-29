@@ -17,6 +17,13 @@ function toProducts(results: SearchResult[]): Product[] {
   }));
 }
 
+const SEARCH_API = import.meta.env.VITE_API_URL;
+
+function searchURL(q: string): string {
+  const base = SEARCH_API || 'http://192.168.0.11:4000';
+  return base + '/api/search?q=' + encodeURIComponent(q);
+}
+
 export function SearchPage() {
   const params = new URLSearchParams(window.location.search);
   const query = params.get('q') || '';
@@ -30,9 +37,7 @@ export function SearchPage() {
     setLoading(true);
     setError('');
 
-    // Use the raw fetch to avoid the client's typed response issue
-    const base = import.meta.env.VITE_API_URL || 'http://localhost:8080';
-    fetch(`${base}/api/search?q=${encodeURIComponent(query)}`)
+    fetch(searchURL(query))
       .then((res) => {
         if (!res.ok) throw new Error('Search failed');
         return res.json();

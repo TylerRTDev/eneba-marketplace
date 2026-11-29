@@ -18,6 +18,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Test helper with automatic test data cleanup between runs
 - Fixed migration 002 (removed duplicate schema_tracking INSERT) — cart_items table now created correctly
 
+### Task 17 — Stripe Checkout Integration
+### Task 18 — Frontend UI Redesign (Eneba Design Alignment)
+### Task 19 — Account Page (Orders, Settings, Profile)
+
+#### Added (Task 17)
+- Stripe test-mode payment integration replacing simulated payment
+- PaymentIntent creation on checkout
+- Stripe Elements/Checkout payment form in frontend
+- Webhook endpoint for payment confirmation (optional)
+
+#### Added (Task 18)
+- Comprehensive frontend UI redesign aligning with eneba.com design reference
+- Refined typography, color palette, spacing, and component design
+- Horizontal scrolling product rows, redesigned cards, header, and footer
+- Micro-interactions, loading animations, responsive layout
+- Full mobile responsive support with filter drawer
+
+#### Added (Task 19)
+- Account page with profile summary and password change form
+- Order history list and order detail view with digital keys
+- Backend password change endpoint
+- Loading skeletons, empty states, auth gating
+
 ### Task 14 - feat/eneba-styling
 
 #### Changed

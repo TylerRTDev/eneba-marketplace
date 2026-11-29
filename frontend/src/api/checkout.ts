@@ -1,5 +1,12 @@
 import { getToken } from './auth-helper';
 
+const ENV_API = import.meta.env.VITE_API_URL;
+
+function apiURL(path: string): string {
+  if (ENV_API) return ENV_API + path;
+  return 'http://192.168.0.11:4000' + path;
+}
+
 export interface CartItem {
   id: number;
   offer_id: number;
@@ -33,8 +40,6 @@ export interface Order {
   updated_at: string;
 }
 
-const BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080';
-
 async function authFetch(path: string, options: RequestInit = {}): Promise<Response> {
   const token = getToken();
   const headers: Record<string, string> = {
@@ -44,7 +49,7 @@ async function authFetch(path: string, options: RequestInit = {}): Promise<Respo
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
-  return fetch(`${BASE}${path}`, { ...options, headers });
+  return fetch(apiURL(path), { ...options, headers });
 }
 
 export async function fetchCart(): Promise<CartResponse> {
@@ -66,7 +71,7 @@ export async function addToCart(offerId: number): Promise<CartItem> {
 }
 
 export async function removeCartItem(itemId: number): Promise<void> {
-  const res = await authFetch(`/api/cart/items/${itemId}`, {
+  const res = await authFetch('/api/cart/items/' + itemId, {
     method: 'DELETE',
   });
   if (!res.ok) throw new Error('Failed to remove item');
@@ -90,7 +95,7 @@ export async function fetchOrders(): Promise<Order[]> {
 }
 
 export async function fetchOrder(id: number): Promise<Order> {
-  const res = await authFetch(`/api/orders/${id}`);
+  const res = await authFetch('/api/orders/' + id);
   if (!res.ok) throw new Error('Order not found');
   return res.json();
 }
