@@ -17,42 +17,39 @@ export function HomePage() {
   }, []);
 
   if (loading) {
-    return <div className="page"><HomeBlockSkeleton /></div>;
+    return (
+      <main>
+        <HomeBlockSkeleton />
+      </main>
+    );
   }
 
   if (error) {
     return (
-      <div className="page">
-        <div className="empty-state">
-          <h3>Welcome to the Marketplace</h3>
-          <p>{error}</p>
-          <a href="/store" className="btn-primary" style={{ marginTop: '1rem', display: 'inline-block' }}>
-            Browse Store
-          </a>
-        </div>
+      <div className="empty-state">
+        <h3>Welcome to the Marketplace</h3>
+        <p>{error}</p>
+        <a href="/store" className="btn-primary">Browse Store</a>
       </div>
     );
   }
 
   if (!blocks.length) {
     return (
-      <div className="page">
-        <div className="empty-state">
-          <h3>Welcome to the Marketplace</h3>
-          <p>Start by exploring our catalog.</p>
-          <a href="/store" className="btn-primary" style={{ marginTop: '1rem', display: 'inline-block' }}>
-            Browse Store
-          </a>
-        </div>
+      <div className="empty-state">
+        <h3>Welcome to the Marketplace</h3>
+        <p>Start by exploring our catalog.</p>
+        <a href="/store" className="btn-primary">Browse Store</a>
       </div>
     );
   }
 
+  // Render blocks directly — alternating background handled by CSS nth-child
   return (
-    <div className="page">
+    <>
       {blocks.map((block, i) => (
-        <HomeBlock key={i} block={block} />
+        <HomeBlock key={i} block={block} index={i} />
       ))}
-    </div>
+    </>
   );
 }

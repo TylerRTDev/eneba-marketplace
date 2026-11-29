@@ -4,14 +4,15 @@ import type { Product } from '../api/client';
 
 interface HomeBlockProps {
   block: HomepageBlock;
+  index: number;
 }
 
 function BannerBlock({ slides }: { slides: BannerSlide[] }) {
-  const slide = slides[0]; // Show first slide for now (carousel would be Task 14)
+  const slide = slides[0];
   if (!slide) return null;
 
   return (
-    <section className="hero homepage-banner">
+    <section className="homepage-banner">
       <div className="hero-content">
         <h1>{slide.title}</h1>
         <a href={slide.link} className="btn-primary">View Product</a>
@@ -24,14 +25,14 @@ function ProductListBlock({ title, products }: { title: string; products: Produc
   if (!products.length) return null;
 
   return (
-    <section className="section">
+    <section className="homepage-row">
       <div className="section-header">
         <h2>{title}</h2>
-        <a href="/store" className="btn-link">Show all</a>
+        <a href="/store" className="btn-link">Show all →</a>
       </div>
-      <div className="product-grid">
+      <div className="homepage-carousel">
         {products.map((p) => (
-          <a key={p.id} href={`/products/${p.slug}`} className="product-card">
+          <a key={p.id} href={`/products/${p.slug}`} className="product-card product-card-bordered">
             <div className="product-card-image">
               {p.image_url ? (
                 <img src={p.image_url} alt={p.name} loading="lazy" />
@@ -39,8 +40,18 @@ function ProductListBlock({ title, products }: { title: string; products: Produc
                 <div className="product-card-placeholder" />
               )}
             </div>
+            <div className="product-card-platform">
+              <span>Steam</span>
+            </div>
             <div className="product-card-body">
-              <h3 className="product-card-title">{p.name}</h3>
+              <div className="product-card-title">{p.name}</div>
+              <div>
+                <span className="product-card-region">Global</span>
+              </div>
+              <div className="product-card-price-row">
+                <span className="product-card-from">From</span>
+                <span className="product-card-price">€9.99</span>
+              </div>
             </div>
           </a>
         ))}
@@ -51,16 +62,17 @@ function ProductListBlock({ title, products }: { title: string; products: Produc
 
 function SkeletonBlock() {
   return (
-    <section className="section">
+    <section className="homepage-row">
       <div className="section-header">
-        <div className="skeleton" style={{ width: '200px', height: '1.5rem' }} />
+        <div className="skeleton" style={{ width: '200px', height: '1.2rem' }} />
       </div>
-      <div className="product-grid">
+      <div className="homepage-carousel">
         {Array.from({ length: 4 }, (_, i) => (
           <div key={i} className="product-card product-card-skeleton">
             <div className="product-card-image skeleton" />
+            <div className="product-card-platform skeleton" />
             <div className="product-card-body">
-              <div className="skeleton" style={{ height: '1rem', width: '80%' }} />
+              <div className="skeleton" style={{ height: '0.8rem', width: '80%' }} />
             </div>
           </div>
         ))}
@@ -86,10 +98,10 @@ export function HomeBlock({ block }: HomeBlockProps) {
 export function HomeBlockSkeleton() {
   return (
     <>
-      <section className="hero homepage-banner">
+      <section className="homepage-banner">
         <div className="hero-content">
-          <div className="skeleton" style={{ width: '60%', height: '2.5rem', marginBottom: '1rem' }} />
-          <div className="skeleton" style={{ width: '120px', height: '2.5rem' }} />
+          <div className="skeleton" style={{ width: '60%', height: '2rem', marginBottom: '0.5rem' }} />
+          <div className="skeleton" style={{ width: '100px', height: '2rem' }} />
         </div>
       </section>
       <SkeletonBlock />
