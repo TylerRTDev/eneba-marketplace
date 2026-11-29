@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Task 2 - feat/database-schema
+
+#### Added
+- PostgreSQL schema: users, categories, products, sellers, offers, orders, order_items
+- `pg_trgm` extension with GIN index on product name for fuzzy search
+- Up/down migration files in `backend/migrations/`
+- Migration runner (`backend/cmd/migrate/`) with tracking table
+- Seed data script (`backend/cmd/seed/`) — 10 products, 4 sellers, 6 categories
+- Database connection wired into server with health check integration
+- `github.com/lib/pq` PostgreSQL driver dependency
+
 ### Initial Added
 
 - Initial project scaffold: React+TypeScript frontend, Go backend, PostgreSQL
