@@ -12,7 +12,8 @@ import './App.css';
 
 function Header() {
   const { user, logout } = useAuth();
-  const [showMobileMenu, setShowMobileMenu] = useState(false);
+  const [_sm, _setSm] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   const handleSearch = (e: React.FormEvent | React.KeyboardEvent) => {
@@ -24,45 +25,70 @@ function Header() {
   };
 
   return (
-    <header className="app-header">
-      <div className="header-inner">
-        <a href="/" className="logo">Eneba</a>
+    <>
+      <header className="app-header">
+        <div className="header-inner">
+          <a href="/" className="logo">Eneba</a>
 
-        <div className="header-search">
-          <form onSubmit={handleSearch}>
-            <input
-              type="search"
-              placeholder="Search games, gift cards..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSearch(e)}
-            />
-          </form>
+          <div className="header-search">
+            <form onSubmit={handleSearch}>
+              <input
+                type="search"
+                placeholder="Search games, gift cards..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleSearch(e)}
+              />
+            </form>
+          </div>
+
+          <div className="header-actions">
+            {user ? (
+              <>
+                <a href="/account">Account</a>
+                <button onClick={logout} className="btn-link" style={{ color: 'var(--text-secondary)' }}>Sign Out</button>
+              </>
+            ) : (
+              <a href="/auth">Log in | Register</a>
+            )}
+          </div>
         </div>
+      </header>
 
-        <nav className={`header-nav ${showMobileMenu ? 'open' : ''}`}>
-          <a href="/store">Store</a>
-          {user ? (
-            <>
-              <a href="/cart">Cart</a>
-              <a href="/account">Account</a>
-              <span className="header-user">{user.email}</span>
-              <button onClick={logout} className="btn-link">Sign Out</button>
-            </>
-          ) : (
-            <a href="/auth">Sign In</a>
-          )}
-        </nav>
-
-        <button
-          className="mobile-menu-toggle"
-          onClick={() => setShowMobileMenu(!showMobileMenu)}
-          aria-label="Toggle menu"
-        >
-          {showMobileMenu ? '✕' : '☰'}
-        </button>
+      <div className="category-nav">
+        <div className="category-nav-inner">
+          <button className="category-nav-toggle" onClick={() => setDrawerOpen(!drawerOpen)}>
+            ☰ Categories
+          </button>
+          <nav className="category-nav-links">
+            <a href="/store">Games</a>
+            <a href="/store?type=gift-cards">Gift Cards</a>
+            <a href="/store?type=dlc">DLC</a>
+            <a href="/store">Top Up</a>
+            <a href="/store">Subscriptions</a>
+          </nav>
+        </div>
       </div>
-    </header>
+
+      {drawerOpen && (
+        <>
+          <div className="category-drawer-overlay" onClick={() => setDrawerOpen(false)} />
+          <div className="category-drawer open">
+            <div className="category-drawer-header">
+              <h3>Categories</h3>
+              <button onClick={() => setDrawerOpen(false)} className="btn-link">✕</button>
+            </div>
+            <nav className="category-drawer-links">
+              <a href="/store">Games</a>
+              <a href="/store?type=gift-cards">Gift Cards</a>
+              <a href="/store?type=dlc">DLC</a>
+              <a href="/store">Top Up</a>
+              <a href="/store">Subscriptions</a>
+            </nav>
+          </div>
+        </>
+      )}
+    </>
   );
 }
 

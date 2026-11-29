@@ -5,11 +5,36 @@ interface FilterSidebarProps {
   options: FilterOptions | null;
   filters: ProductsQuery;
   onFilterChange: (filters: ProductsQuery) => void;
-  mobileOpen?: boolean;
-  onClose?: () => void;
 }
 
-export function FilterSidebar({ options, filters, onFilterChange, mobileOpen, onClose }: FilterSidebarProps) {
+function CollapsibleSection({ title, items, selected, onSelect }: {
+  title: string;
+  items: { value: string; label: string }[];
+  selected?: string;
+  onSelect: (value: string | undefined) => void;
+}) {
+  const [open, setOpen] = useState(false);
+
+  if (!items.length) return null;
+
+  return (
+    <div className="filter-section">
+      <button className="filter-section-toggle" onClick={() => setOpen(!open)}>
+        {title}
+        <span className="count">{items.length}</span>
+      </button>
+      {items.map((item) => (
+        <div key={item.value} className="filter-item"
+          onClick={() => onSelect(selected === item.value ? undefined : item.value)}
+          style={{ fontWeight: selected === item.value ? 700 : 400, color: selected === item.value ? 'var(--accent)' : undefined }}>
+          <span>{item.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function FilterSidebar({ options, filters, onFilterChange }: FilterSidebarProps) {
   const [minPrice, setMinPrice] = useState(filters.min_price ?? '');
   const [maxPrice, setMaxPrice] = useState(filters.max_price ?? '');
 
@@ -17,7 +42,7 @@ export function FilterSidebar({ options, filters, onFilterChange, mobileOpen, on
     onFilterChange({ ...filters, [key]: value || undefined, page: 1 });
   };
 
-  const handlePriceSubmit = (e: FormEvent) => {
+  const applyPrice = (e: FormEvent) => {
     e.preventDefault();
     onFilterChange({
       ...filters,
@@ -27,130 +52,46 @@ export function FilterSidebar({ options, filters, onFilterChange, mobileOpen, on
     });
   };
 
-  const clearFilters = () => {
-    setMinPrice('');
-    setMaxPrice('');
-    onFilterChange({});
-  };
-
-  const hasActiveFilter = filters.platform || filters.region || filters.type || filters.min_price || filters.max_price;
-
-  const content = (
+  return (
     <div className="filter-sidebar">
       <div className="filter-header">
         <h3>Filters</h3>
-        {onClose && (
-          <button className="filter-close" onClick={onClose} aria-label="Close filters">
-            ✕
-          </button>
-        )}
       </div>
 
-      {hasActiveFilter && (
-        <button onClick={clearFilters} className="btn-link filter-clear">
-          Clear all filters
-        </button>
-      )}
+      <CollapsibleSection
+        title="Platform"
+        items={options?.platforms?.map((p) => ({ value: p, label: p })) ?? []}
+        selected={filters.platform}
+        onSelect={(v) => setFilter('platform', v)}
+      />
 
-      {/* Sort */}
-      {options?.sorts && (
-        <div className="filter-group">
-          <label>Sort by</label>
-          <select
-            value={filters.sort ?? ''}
-            onChange={(e) => setFilter('sort', e.target.value || undefined)}
-          >
-            <option value="">Default</option>
-            {options.sorts.map((s) => (
-              <option key={s.value} value={s.value}>{s.label}</option>
-            ))}
-          </select>
-        </div>
-      )}
+      <CollapsibleSection
+        title="Region"
+        items={options?.regions?.map((r) => ({ value: r, label: r })) ?? []}
+        selected={filters.region}
+        onSelect={(v) => setFilter('region', v)}
+      />
 
-      {/* Platform */}
-      {options?.platforms && options.platforms.length > 0 && (
-        <div className="filter-group">
-          <label>Platform</label>
-          <select
-            value={filters.platform ?? ''}
-            onChange={(e) => setFilter('platform', e.target.value || undefined)}
-          >
-            <option value="">All platforms</option>
-            {options.platforms.map((p) => (
-              <option key={p} value={p}>{p}</option>
-            ))}
-          </select>
-        </div>
-      )}
+      <CollapsibleSection
+        title="Type"
+        items={options?.types?.map((t) => ({ value: t.slug, label: t.name })) ?? []}
+        selected={filters.type}
+        onSelect={(v) => setFilter('type', v)}
+      />
 
-      {/* Region */}
-      {options?.regions && options.regions.length > 0 && (
-        <div className="filter-group">
-          <label>Region</label>
-          <select
-            value={filters.region ?? ''}
-            onChange={(e) => setFilter('region', e.target.value || undefined)}
-          >
-            <option value="">All regions</option>
-            {options.regions.map((r) => (
-              <option key={r} value={r}>{r}</option>
-            ))}
-          </select>
-        </div>
-      )}
-
-      {/* Type / Category */}
-      {options?.types && options.types.length > 0 && (
-        <div className="filter-group">
-          <label>Type</label>
-          <select
-            value={filters.type ?? ''}
-            onChange={(e) => setFilter('type', e.target.value || undefined)}
-          >
-            <option value="">All types</option>
-            {options.types.map((t) => (
-              <option key={t.slug} value={t.slug}>{t.name}</option>
-            ))}
-          </select>
-        </div>
-      )}
-
-      {/* Price range */}
-      <div className="filter-group">
-        <label>Price range</label>
-        <form onSubmit={handlePriceSubmit} className="price-range">
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            placeholder="Min"
-            value={minPrice}
+      <div className="filter-section">
+        <button className="filter-section-toggle">Price range</button>
+        <form onSubmit={applyPrice} style={{ display: 'flex', gap: '0.25rem', marginTop: '0.5rem' }}>
+          <input type="number" min="0" step="0.01" placeholder="Min" value={minPrice}
             onChange={(e) => setMinPrice(e.target.value)}
-          />
-          <span>—</span>
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            placeholder="Max"
-            value={maxPrice}
+            style={{ width: '70px', padding: '0.35rem 0.4rem', border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-primary)', fontSize: '0.82rem' }} />
+          <span style={{ color: 'var(--text-muted)', padding: '0 0.15rem' }}>—</span>
+          <input type="number" min="0" step="0.01" placeholder="Max" value={maxPrice}
             onChange={(e) => setMaxPrice(e.target.value)}
-          />
+            style={{ width: '70px', padding: '0.35rem 0.4rem', border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-primary)', fontSize: '0.82rem' }} />
           <button type="submit" className="btn-primary btn-small">Apply</button>
         </form>
       </div>
     </div>
   );
-
-  if (mobileOpen) {
-    return (
-      <>
-        <div className="filter-overlay" onClick={onClose} />
-        <div className="filter-drawer open">{content}</div>
-      </>
-    );
-  }
-
-  return content;
 }
