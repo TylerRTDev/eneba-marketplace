@@ -321,7 +321,15 @@ main {
   color: var(--accent);
 }
 
-/* ── Auth Forms (keep existing, restyle for purple bg) ── */
+/* ── Auth Forms ── */
+.auth-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 150px);
+  padding: var(--space-xl);
+}
+
 .auth-form {
   background: var(--bg-raised);
   border: none;
@@ -332,8 +340,66 @@ main {
 
 .auth-form h2 {
   margin: 0 0 var(--space-lg) 0;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   font-weight: 700;
+}
+
+.auth-form form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.form-group label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.form-group input {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  transition: border-color var(--transition-fast);
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.auth-error {
+  background: var(--bg-raised);
+  border: 1px solid var(--region-warn);
+  color: var(--region-warn);
+  padding: var(--space-sm) var(--space-md);
+  font-size: 0.82rem;
+}
+
+.auth-toggle {
+  margin-top: var(--space-md);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.success-message {
+  background: var(--bg-raised);
+  border: 1px solid var(--region-ok);
+  color: var(--region-ok);
+  padding: var(--space-sm) var(--space-md);
+  font-size: 0.82rem;
+  margin-bottom: var(--space-md);
 }
 
 /* ── Catalog Page ── */
