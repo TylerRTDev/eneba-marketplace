@@ -3,6 +3,7 @@ package main
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -187,17 +188,78 @@ func runSeed(db *sql.DB) error {
 		return nil
 	}
 
+	// Categories
 	if _, err := db.Exec(`INSERT INTO categories (name, slug) VALUES ('Games', 'games') ON CONFLICT (slug) DO NOTHING`); err != nil {}
 	if _, err := db.Exec(`INSERT INTO categories (name, slug) VALUES ('Gift Cards', 'gift-cards') ON CONFLICT (slug) DO NOTHING`); err != nil {}
 	if _, err := db.Exec(`INSERT INTO categories (name, slug) VALUES ('DLC', 'dlc') ON CONFLICT (slug) DO NOTHING`); err != nil {}
 	if _, err := db.Exec(`INSERT INTO categories (name, slug) VALUES ('Subscriptions', 'subscriptions') ON CONFLICT (slug) DO NOTHING`); err != nil {}
 
+	// Sellers
 	if _, err := db.Exec(`INSERT INTO sellers (name, slug) VALUES ('GameKey Direct', 'gamekey-direct') ON CONFLICT (slug) DO NOTHING`); err != nil {}
 	if _, err := db.Exec(`INSERT INTO sellers (name, slug) VALUES ('Digital Store', 'digital-store') ON CONFLICT (slug) DO NOTHING`); err != nil {}
 	if _, err := db.Exec(`INSERT INTO sellers (name, slug) VALUES ('KeyHub', 'keyhub') ON CONFLICT (slug) DO NOTHING`); err != nil {}
 	if _, err := db.Exec(`INSERT INTO sellers (name, slug) VALUES ('Gamer Paradise', 'gamer-paradise') ON CONFLICT (slug) DO NOTHING`); err != nil {}
 
-	log.Println("seed data loaded (if not already present)")
+	// Products with offers
+	type seedProduct struct {
+		name, slug, desc, catSlug, image string
+	}
+	seedProducts := []seedProduct{
+		{"Minecraft", "minecraft", "The world's best-selling sandbox game.", "games", "https://cdn.eneba.com/minecraft.jpg"},
+		{"Elden Ring", "elden-ring", "A fantasy action-RPG from FromSoftware.", "games", "https://cdn.eneba.com/elden-ring.jpg"},
+		{"Stardew Valley", "stardew-valley", "Grow your farm and build a life.", "games", "https://cdn.eneba.com/stardew-valley.jpg"},
+		{"Cyberpunk 2077", "cyberpunk-2077", "Open-world action-adventure from CD Projekt Red.", "games", "https://cdn.eneba.com/cyberpunk-2077.jpg"},
+		{"Hollow Knight", "hollow-knight", "A hand-drawn metroidvania adventure.", "games", "https://cdn.eneba.com/hollow-knight.jpg"},
+		{"The Witcher 3", "the-witcher-3", "Story-driven RPG of a monster hunter.", "games", "https://cdn.eneba.com/witcher-3.jpg"},
+		{"Red Dead Redemption 2", "red-dead-redemption-2", "Epic tale of outlaw Arthur Morgan.", "games", "https://cdn.eneba.com/rdr2.jpg"},
+		{"Baldur's Gate 3", "baldurs-gate-3", "CRPG based on D&D 5th edition.", "games", "https://cdn.eneba.com/baldurs-gate-3.jpg"},
+		{"Portal 2", "portal-2", "The award-winning puzzle-platformer.", "games", "https://cdn.eneba.com/portal-2.jpg"},
+		{"Hades", "hades", "Defy the god of death as you hack and slash.", "games", "https://cdn.eneba.com/hades.jpg"},
+		{"Steam Gift Card", "steam-gift-card", "Add funds to your Steam wallet.", "gift-cards", "https://cdn.eneba.com/steam-gift-card.jpg"},
+		{"PlayStation Gift Card", "playstation-gift-card", "Add funds to your PSN wallet.", "gift-cards", "https://cdn.eneba.com/psn-gift-card.jpg"},
+	}
+
+	regions := []string{"Global", "Europe", "US"}
+	platforms := []string{"Steam", "Windows", "Mac", "Linux"}
+
+	// Get seller IDs
+	sellerIDs := make(map[string]int64)
+	for _, slug := range []string{"gamekey-direct", "digital-store", "keyhub", "gamer-paradise"} {
+		var id int64
+		db.QueryRow("SELECT id FROM sellers WHERE slug = $1", slug).Scan(&id)
+		sellerIDs[slug] = id
+	}
+
+	for _, p := range seedProducts {
+		// Get or create category
+		var catID int64
+		db.QueryRow("SELECT id FROM categories WHERE slug = $1", p.catSlug).Scan(&catID)
+
+		// Insert product
+		var prodID int64
+		db.QueryRow(`INSERT INTO products (name, slug, description, category_id, image_url)
+			VALUES ($1, $2, $3, $4, $5)
+			ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name
+			RETURNING id`,
+			p.name, p.slug, p.desc, catID, p.image).Scan(&prodID)
+
+		// Create offers for each seller-region-platform combo
+		sellerIndex := 0
+		for _, region := range regions {
+			for _, platform := range platforms {
+				sellerSlug := []string{"gamekey-direct", "digital-store", "keyhub", "gamer-paradise"}[sellerIndex % 4]
+				sellerID := sellerIDs[sellerSlug]
+				price := 9.99 + float64(sellerIndex*3%41) + float64(prodID*2%10)/1.99
+				stock := 5 + int(prodID*int64(sellerID))%50
+				if _, err := db.Exec(`INSERT INTO offers (product_id, seller_id, price, region, platform, stock)
+					VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING`,
+					prodID, sellerID, fmt.Sprintf("%.2f", price), region, platform, stock); err != nil {}
+				sellerIndex++
+			}
+		}
+	}
+
+	log.Println("seed data loaded")
 	return nil
 }
 
