@@ -137,7 +137,7 @@ export function ProductPage() {
                   <div className="recommended-offer-seller">{offer.seller_name}</div>
                   <div className="recommended-offer-price">£{offer.price.toFixed(2)}</div>
                   <div style={{ fontSize: '0.7rem', color: offer.stock > 0 ? 'var(--region-ok)' : 'var(--region-warn)' }}>
-                    {offer.stock > 0 ? `${offer.stock}` : '✕'}
+                    {offer.stock > 0 ? `${offer.stock} in stock` : '✕'}
                   </div>
                   <button className="btn-outline btn-small" onClick={() => handleAddToCart(offer)}
                     disabled={addingId === offer.id || offer.stock <= 0}>
