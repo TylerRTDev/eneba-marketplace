@@ -22,6 +22,9 @@ The following have been verified manually during development:
 | Seed script builds | ✅ | `go build ./cmd/seed/` |
 | Auth handlers compile | ✅ | register, login, refresh, me endpoints |
 | Auth frontend builds | ✅ | Login form, Register form, Auth context, Protected routes |
+| Product catalog API compiles | ✅ | List, GetBySlug, Categories, FilterOptions |
+| Sort allowlist prevents SQLi | ✅ | Allowlist map instead of string interpolation |
+| Parameterised queries | ✅ | All filter values via $N placeholders |
 
 ## Test Track Status
 

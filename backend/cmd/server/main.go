@@ -29,6 +29,7 @@ func main() {
 	}
 
 	authHandler := handler.NewAuthHandler(db)
+	productHandler := handler.NewProductHandler(db)
 	loginLimiter := middleware.NewRateLimiter(5, 1*time.Minute)
 	registerLimiter := middleware.NewRateLimiter(3, 1*time.Hour)
 
@@ -39,6 +40,10 @@ func main() {
 	mux.Handle("POST /api/auth/register", registerLimiter.Handler(http.HandlerFunc(authHandler.Register)))
 	mux.Handle("POST /api/auth/login", loginLimiter.Handler(http.HandlerFunc(authHandler.Login)))
 	mux.HandleFunc("POST /api/auth/refresh", authHandler.Refresh)
+	mux.HandleFunc("GET /api/products", productHandler.List)
+	mux.HandleFunc("GET /api/products/{slug}", productHandler.GetBySlug)
+	mux.HandleFunc("GET /api/categories", productHandler.ListCategories)
+	mux.HandleFunc("GET /api/filter-options", productHandler.FilterOptions)
 
 	// Protected routes
 	mux.Handle("GET /api/auth/me", middleware.JWTAuth(http.HandlerFunc(authHandler.Me)))

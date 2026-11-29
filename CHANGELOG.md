@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Task 4 - feat/product-catalog-api
+
+#### Added
+- GET /api/products — paginated product list with filters (platform, region, type, price range)
+- GET /api/products/{slug} — single product with all seller offers
+- GET /api/categories — category listing
+- GET /api/filter-options — available platforms, regions, sorts
+- Allowlist-based sort columns (prevents SQL injection in ORDER BY)
+- Parameterised queries for all filter values
+- Pagination metadata (page, per_page, total, total_pages)
+- 400/404 error responses for invalid inputs or missing products
+
 ### Task 3 - feat/auth-api-ui
 
 #### Added
