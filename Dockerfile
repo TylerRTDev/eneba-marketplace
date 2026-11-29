@@ -10,12 +10,16 @@ RUN npm run build
 FROM golang:1.24-alpine AS backend-builder
 WORKDIR /build
 COPY backend/ .
-RUN go build -o /app/server ./cmd/server
+RUN go build -o /app/server ./cmd/server && \
+    go build -o /app/migrate ./cmd/migrate && \
+    go build -o /app/seed ./cmd/seed
 
 # ---- Runtime Stage ----
 FROM alpine:3.20
 RUN apk add --no-cache ca-certificates
 COPY --from=backend-builder /app/server /server
+COPY --from=backend-builder /app/migrate /migrate
+COPY --from=backend-builder /app/seed /seed
 COPY --from=frontend-builder /build/dist /frontend-dist
 EXPOSE 8080
 ENV FRONTEND_DIST=/frontend-dist
