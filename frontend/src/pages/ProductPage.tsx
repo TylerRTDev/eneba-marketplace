@@ -117,6 +117,11 @@ export function ProductPage() {
                 {addingId === featuredOffer.id ? 'Adding...' : 'Buy now'}
               </button>
 
+              {featuredOffer.stock <= 3 && (
+                <div style={{ fontSize: '0.75rem', color: featuredOffer.stock > 0 ? 'var(--region-ok)' : 'var(--region-warn)', marginTop: '0.25rem' }}>
+                  {featuredOffer.stock > 0 ? `Only ${featuredOffer.stock} left` : 'Out of stock'}
+                </div>
+              )}
               <div className="other-offers-count">
                 +{otherOffers.length} offer{otherOffers.length !== 1 ? 's' : ''} from £{otherOffers.length > 0 ? Math.min(...otherOffers.map(o => o.price)).toFixed(2) : '—'}
               </div>
@@ -131,9 +136,12 @@ export function ProductPage() {
                 <div key={offer.id} className="recommended-offer-row">
                   <div className="recommended-offer-seller">{offer.seller_name}</div>
                   <div className="recommended-offer-price">£{offer.price.toFixed(2)}</div>
+                  <div style={{ fontSize: '0.7rem', color: offer.stock > 0 ? 'var(--region-ok)' : 'var(--region-warn)' }}>
+                    {offer.stock > 0 ? `${offer.stock}` : '✕'}
+                  </div>
                   <button className="btn-outline btn-small" onClick={() => handleAddToCart(offer)}
-                    disabled={addingId === offer.id}>
-                    Buy now
+                    disabled={addingId === offer.id || offer.stock <= 0}>
+                    {offer.stock > 0 ? 'Buy now' : 'Out'}
                   </button>
                 </div>
               ))}
