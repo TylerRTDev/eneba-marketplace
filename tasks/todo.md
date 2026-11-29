@@ -329,22 +329,72 @@
 
 **Estimated scope:** Medium (3-5 files)
 
-### Task 17 — Stripe Checkout Integration
-**Description:** Replace simulated payment with real Stripe test-mode integration. Cart and checkout flow remain the same but payment is processed via Stripe's API.
+---
+
+## Phase 7 — Stripe Checkout
+
+### Task 17a — Stripe Backend: PaymentIntent + Webhook
+**Description:** Create a Stripe PaymentIntent on checkout and handle the webhook that confirms payment. Uses Stripe test mode.
 
 **Acceptance criteria:**
-- [ ] Stripe secret key configured via `STRIPE_SECRET_KEY` environment variable
-- [ ] Backend creates a Stripe PaymentIntent on checkout
-- [ ] Frontend shows Stripe payment form (Stripe Elements or Checkout) at checkout
-- [ ] Payment succeeds in test mode with test card numbers
-- [ ] Order is marked as `paid` only after Stripe confirms successful payment
-- [ ] Failed payments show appropriate error messages
-- [ ] Stripe webhook endpoint for payment confirmation (optional)
-- [ ] No real money involved — Stripe test mode only
+- [ ] `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` configured as env vars
+- [ ] `POST /api/checkout` creates a Stripe PaymentIntent with the cart total
+- [ ] PaymentIntent ID returned to frontend along with client secret
+- [ ] `POST /api/stripe/webhook` endpoint verifies Stripe signature and handles `payment_intent.succeeded` event
+- [ ] Order status updated from `pending` to `paid` only on webhook confirmation
+- [ ] Digital key generated only after payment is confirmed
+- [ ] Webhook secret verification prevents replay and forgery
+- [ ] Failed/cancelled PaymentIntent marks order as `cancelled`
+- [ ] Integration test: mock Stripe API to verify full flow
+- [ ] No real money — Stripe test mode keys only
 
 **Dependencies:** Task 11, Task 12
 
+**Estimated scope:** Medium (4-6 files)
+
+### Task 17b — Stripe Checkout: Redirect to Stripe + Return
+**Description:** Replace simulated payment with Stripe Checkout redirect flow. User clicks "Proceed to Checkout" → redirected to Stripe's hosted page → completes payment → redirected back to the app.
+
+**Acceptance criteria:**
+- [ ] `POST /api/checkout` creates a Stripe Checkout Session (not just PaymentIntent)
+- [ ] Session includes `success_url` and `cancel_url` pointing to the app
+- [ ] Backend returns the Checkout Session URL to the frontend
+- [ ] Frontend redirects the user to `https://checkout.stripe.com/...`
+- [ ] User completes payment on Stripe's hosted page (no card form in the app)
+- [ ] Stripe redirects back to `success_url` on completion
+- [ ] Stripe redirects back to `cancel_url` if user cancels
+- [ ] Success page shows order confirmation and digital keys
+- [ ] Cancel page returns to cart with items intact
+- [ ] Webhook handles `checkout.session.completed` to confirm payment
+- [ ] Order status transitions: `pending` → `paid` (on webhook) or `cancelled`
+- [ ] Stripe Checkout auto-accepts test cards — no manual card entry needed
+
+**Dependencies:** Task 17a
+
 **Estimated scope:** Medium (3-5 files)
+
+### Task 17c — Stripe Testing & Edge Cases
+**Description:** Test the Stripe integration end-to-end using test card numbers and edge cases.
+
+**Acceptance criteria:**
+- [ ] Purchase completes with test card `4242 4242 4242 4242`
+- [ ] Purchase requires authentication with `4000 0025 0000 3155`
+- [ ] Purchase declined with `4000 0000 0000 0002`
+- [ ] Insufficient funds: `4000 0000 0000 9995`
+- [ ] Expired card: `4000 0000 0000 0069`
+- [ ] Full cart flow → Stripe payment → webhook → order paid → keys visible
+- [ ] Order shows as `pending` until webhook confirms
+- [ ] Cancelled/expired PaymentIntent resets cart stock
+- [ ] Duplicate webhook events are idempotent (same order not paid twice)
+- [ ] Stripe test mode banner displayed in checkout footer
+
+**Dependencies:** Task 17b
+
+**Estimated scope:** Small (1-2 files)
+
+---
+
+## Phase 8 — UI & Account Refinement
 
 ### Task 18 — Frontend UI Redesign (Eneba Design Alignment)
 

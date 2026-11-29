@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	_ "github.com/lib/pq"
@@ -60,8 +61,31 @@ func main() {
 	mux.Handle("GET /api/orders/{id}", middleware.JWTAuth(http.HandlerFunc(cartHandler.GetOrder)))
 	mux.Handle("PUT /api/auth/password", middleware.JWTAuth(http.HandlerFunc(accountHandler.ChangePassword)))
 
+	// Stripe webhook (no auth — signed via Stripe signature)
+	mux.HandleFunc("POST /api/stripe/webhook", cartHandler.StripeWebhook)
+
 	// Protected routes
 	mux.Handle("GET /api/auth/me", middleware.JWTAuth(http.HandlerFunc(authHandler.Me)))
+
+	// SPA fallback for production (serves index.html for non-API routes)
+	frontendDist := os.Getenv("FRONTEND_DIST")
+	if frontendDist != "" {
+		mux.HandleFunc("GET /{path...}", func(w http.ResponseWriter, r *http.Request) {
+			// Let API routes pass through
+			if strings.HasPrefix(r.URL.Path, "/api") || strings.HasPrefix(r.URL.Path, ".") {
+				http.NotFound(w, r)
+				return
+			}
+			// Try exact file, fallback to index.html for SPA
+			path := frontendDist + r.URL.Path
+			if _, err := os.Stat(path); err == nil {
+				http.ServeFile(w, r, path)
+			} else {
+				http.ServeFile(w, r, frontendDist+"/index.html")
+			}
+		})
+		log.Printf("serving frontend from %s", frontendDist)
+	}
 
 	// Wrap with CORS middleware
 	handler := middleware.CORS(mux)

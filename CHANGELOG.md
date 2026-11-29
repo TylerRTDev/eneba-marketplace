@@ -41,6 +41,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Backend password change endpoint
 - Loading skeletons, empty states, auth gating
 
+### Task 17a — feat/stripe-checkout
+
+#### Added
+- Stripe Checkout Session creation on checkout (`POST /api/checkout`)
+- Stripe webhook endpoint (`POST /api/stripe/webhook`) handling `checkout.session.completed`
+- `CreatePendingOrder` — order created as `pending`, stock reserved
+- `CompleteOrder` — marks order `paid`, generates digital keys (on webhook)
+- Frontend redirects to Stripe hosted checkout page
+- Updated Dockerfile (multi-stage: frontend build + Go build)
+- Production static file serving via Go backend with SPA fallback
+- `.env.example` updated with `STRIPE_WEBHOOK_SECRET`
+- `.env` recreated with Stripe test keys (gitignored)
+
 ### Task 14 - feat/eneba-styling
 
 #### Changed

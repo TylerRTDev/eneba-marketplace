@@ -77,7 +77,12 @@ export async function removeCartItem(itemId: number): Promise<void> {
   if (!res.ok) throw new Error('Failed to remove item');
 }
 
-export async function checkout(): Promise<Order> {
+export interface CheckoutSession {
+  session_id: string;
+  url: string;
+}
+
+export async function createCheckoutSession(): Promise<CheckoutSession> {
   const res = await authFetch('/api/checkout', {
     method: 'POST',
   });

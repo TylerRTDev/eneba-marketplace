@@ -3,23 +3,29 @@ package handler
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
 
+	"github.com/stripe/stripe-go/v79/webhook"
 	"github.com/tylerrtdev/eneba-marketplace/internal/middleware"
+	"github.com/tylerrtdev/eneba-marketplace/internal/service"
 	"github.com/tylerrtdev/eneba-marketplace/internal/store"
 )
 
 type CartHandler struct {
-	cartStore   *store.CartStore
-	orderStore  *store.OrderStore
+	cartStore     *store.CartStore
+	orderStore    *store.OrderStore
+	stripeService *service.StripeService
 }
 
 func NewCartHandler(db *sql.DB) *CartHandler {
 	return &CartHandler{
-		cartStore:  store.NewCartStore(db),
-		orderStore: store.NewOrderStore(db),
+		cartStore:     store.NewCartStore(db),
+		orderStore:    store.NewOrderStore(db),
+		stripeService: service.NewStripeService(),
 	}
 }
 
@@ -100,7 +106,7 @@ func (h *CartHandler) GetCart(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// ── Checkout ──
+// ── Stripe Checkout ──
 
 func (h *CartHandler) Checkout(w http.ResponseWriter, r *http.Request) {
 	userID, ok := middleware.GetUserID(r)
@@ -109,7 +115,8 @@ func (h *CartHandler) Checkout(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	order, err := h.orderStore.Checkout(userID)
+	// Create order as pending
+	order, err := h.orderStore.CreatePendingOrder(userID)
 	if err != nil {
 		msg := err.Error()
 		if strings.Contains(msg, "empty") || strings.Contains(msg, "out of stock") {
@@ -120,7 +127,79 @@ func (h *CartHandler) Checkout(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	respondJSON(w, http.StatusCreated, order)
+	successURL := fmt.Sprintf("%s/checkout/success?order_id=%d", getBaseURL(r), order.ID)
+	cancelURL := fmt.Sprintf("%s/cart", getBaseURL(r))
+
+	result, err := h.stripeService.CreateCheckoutSession(order.ID, order.Total, successURL, cancelURL)
+	if err != nil {
+		respondError(w, "payment service error", http.StatusInternalServerError)
+		return
+	}
+
+	respondJSON(w, http.StatusOK, result)
+}
+
+func (h *CartHandler) StripeWebhook(w http.ResponseWriter, r *http.Request) {
+	const maxBodyBytes = int64(65536)
+	r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytes)
+
+	payload, err := io.ReadAll(r.Body)
+	if err != nil {
+		respondError(w, "read body", http.StatusBadRequest)
+		return
+	}
+
+	sigHeader := r.Header.Get("Stripe-Signature")
+	if sigHeader == "" {
+		respondError(w, "missing stripe signature", http.StatusBadRequest)
+		return
+	}
+
+	event, err := webhook.ConstructEvent(payload, sigHeader, "")
+	if err != nil {
+		respondError(w, "invalid signature", http.StatusBadRequest)
+		return
+	}
+
+	if event.Type == "checkout.session.completed" {
+		var session struct {
+			ID       string            `json:"id"`
+			Metadata map[string]string `json:"metadata"`
+		}
+		if err := json.Unmarshal(event.Data.Raw, &session); err != nil {
+			respondError(w, "parse event", http.StatusBadRequest)
+			return
+		}
+
+		orderIDStr := session.Metadata["order_id"]
+		if orderIDStr == "" {
+			respondError(w, "no order_id in metadata", http.StatusBadRequest)
+			return
+		}
+
+		orderID, err := strconv.ParseInt(orderIDStr, 10, 64)
+		if err != nil {
+			respondError(w, "invalid order_id", http.StatusBadRequest)
+			return
+		}
+
+		// Complete order: mark as paid, generate keys, clear cart
+		if err := h.orderStore.CompleteOrder(orderID); err != nil {
+			respondError(w, "complete order", http.StatusInternalServerError)
+			return
+		}
+	}
+
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(map[string]string{"received": "true"})
+}
+
+func getBaseURL(r *http.Request) string {
+	scheme := "http"
+	if r.TLS != nil {
+		scheme = "https"
+	}
+	return scheme + "://" + r.Host
 }
 
 // ── Orders ──

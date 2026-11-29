@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { fetchCart, removeCartItem, checkout, type CartItem } from '../api/checkout';
+import { fetchCart, removeCartItem, createCheckoutSession, type CartItem } from '../api/checkout';
 
 export function CartPage() {
   const { user } = useAuth();
@@ -8,7 +8,6 @@ export function CartPage() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [checkingOut, setCheckingOut] = useState(false);
-  const [orderId, setOrderId] = useState<number | null>(null);
   const [error, setError] = useState('');
 
   const loadCart = () => {
@@ -39,10 +38,9 @@ export function CartPage() {
     setCheckingOut(true);
     setError('');
     try {
-      const order = await checkout();
-      setOrderId(order.id);
-      setItems([]);
-      setTotal(0);
+      const session = await createCheckoutSession();
+      // Redirect to Stripe Checkout
+      window.location.href = session.url;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Checkout failed');
     } finally {
@@ -57,20 +55,6 @@ export function CartPage() {
           <h3>Sign in to view your cart</h3>
           <a href="/auth" className="btn-primary" style={{ marginTop: '1rem', display: 'inline-block' }}>
             Sign In
-          </a>
-        </div>
-      </div>
-    );
-  }
-
-  if (orderId) {
-    return (
-      <div className="page">
-        <div className="empty-state">
-          <h3>Order Placed! 🎉</h3>
-          <p>Your order #{orderId} has been confirmed.</p>
-          <a href={`/account/orders/${orderId}`} className="btn-primary" style={{ marginTop: '1rem', display: 'inline-block' }}>
-            View Order
           </a>
         </div>
       </div>
