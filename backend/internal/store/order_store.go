@@ -101,6 +101,14 @@ func (s *OrderStore) CreatePendingOrder(userID int64) (*Order, error) {
 		if err != nil {
 			return nil, fmt.Errorf("update stock: %w", err)
 		}
+		// Create order_items without keys (keys generated on payment confirmation)
+		_, err = tx.Exec(`
+			INSERT INTO order_items (order_id, offer_id, price_at_purchase, digital_key)
+			VALUES ($1, $2, $3, '')
+		`, orderID, ci.offerID, ci.price)
+		if err != nil {
+			return nil, fmt.Errorf("create order item: %w", err)
+		}
 	}
 
 	if err := tx.Commit(); err != nil {
@@ -134,46 +142,32 @@ func (s *OrderStore) CompleteOrder(orderID int64) error {
 		price   float64
 	}
 
-	// Since we create order_items later, get the cart items that were reserved
-	// We use a different approach: find the most recent pending order for this user
-	// and create order_items from the reserved stock
-	// For simplicity, we create order_items with basic info
+	// Generate keys for existing order_items (created by CreatePendingOrder)
 	rows, err := tx.Query(`
-		SELECT oi.offer_id, oi.price_at_purchase
-		FROM order_items oi WHERE oi.order_id = $1
+		SELECT id FROM order_items oi WHERE oi.order_id = $1 AND oi.digital_key = ''
 	`, orderID)
 	if err != nil {
-		// Table may not have items yet, that's fine
-		_ = err
+		return fmt.Errorf("get order items: %w", err)
 	}
-	if rows != nil {
-		var items []checkoutItem
-		for rows.Next() {
-			var ci checkoutItem
-			rows.Scan(&ci.offerID, &ci.price)
-			items = append(items, ci)
+	defer rows.Close()
+
+	var itemIDs []int64
+	for rows.Next() {
+		var itemID int64
+		rows.Scan(&itemID)
+		itemIDs = append(itemIDs, itemID)
+	}
+
+	for _, itemID := range itemIDs {
+		key, err := generateDigitalKey()
+		if err != nil {
+			return fmt.Errorf("generate key: %w", err)
 		}
-		rows.Close()
-
-		if len(items) == 0 {
-			// First time — create order items from the order metadata (for now generate basic ones)
-			// Get order total and user_id
-			var total float64
-			tx.QueryRow(`SELECT total FROM orders WHERE id = $1`, orderID).Scan(&total)
-
-			// Generate a single order item with the total
-			key, err := generateDigitalKey()
-			if err != nil {
-				return fmt.Errorf("generate key: %w", err)
-			}
-			// Create a placeholder order item (the offer details are from the cart)
-			_, err = tx.Exec(`
-				INSERT INTO order_items (order_id, offer_id, price_at_purchase, digital_key)
-				VALUES ($1, 0, $2, $3)
-			`, orderID, total, key)
-			if err != nil {
-				return fmt.Errorf("create order item: %w", err)
-			}
+		_, err = tx.Exec(`
+			UPDATE order_items SET digital_key = $1 WHERE id = $2
+		`, key, itemID)
+		if err != nil {
+			return fmt.Errorf("update order item key: %w", err)
 		}
 	}
 
