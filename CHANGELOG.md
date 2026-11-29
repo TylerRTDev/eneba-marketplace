@@ -73,6 +73,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Account page is fully auth-gated
 - Responsive layout: sidebar navigation on desktop, horizontal tabs on mobile
 
+### Post-MVP UI Fixes
+
+- Stock indicator: `In Stock` label on product cards
+- Placeholder images: SVG placeholder for products without `image_url`
+- Account form labels: dark text (`#555`) on light account background
+- Order history restyled: white cards, gray borders, light status badges for account light theme
+
 ### Security
 
 - Password hashing: bcrypt with cost ≥ 12 mandated in architecture
