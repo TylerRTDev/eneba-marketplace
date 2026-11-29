@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Integration Tests (handler tests)
+
+#### Added
+- 15 new integration tests against live PostgreSQL database
+- Auth: register success, duplicate email, invalid input (4 cases), login with enumeration prevention, auth middleware (valid/no token/invalid), refresh token
+- Products: list with filters (7 cases), get by slug (found, not found, empty), categories, filter options
+- Search: fuzzy match (6 cases: exact, typo, partial, lowercase, no match), empty query, results format
+- Cart/checkout: requires auth, add and view, empty cart, remove item
+- Test helper with automatic test data cleanup between runs
+- Fixed migration 002 (removed duplicate schema_tracking INSERT) — cart_items table now created correctly
+
 ### Task 14 - feat/eneba-styling
 
 #### Changed
