@@ -188,7 +188,7 @@
   color: #ff6b81;
 }
 
-/* ── Hero ── */
+/* ── Hero / Banner ── */
 .hero {
   text-align: center;
   padding: 4rem 1rem;
@@ -203,6 +203,29 @@
   font-size: 1.1rem;
   color: #aaa;
   margin: 0 0 2rem 0;
+}
+
+.homepage-banner {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  border-radius: 12px;
+  margin-bottom: 2rem;
+}
+
+.hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.section-header h2 {
+  margin: 0;
 }
 
 /* ── Sections ── */

@@ -4,6 +4,7 @@ import { AuthPage } from './pages/AuthPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { ProductPage } from './pages/ProductPage';
 import { SearchPage } from './pages/SearchPage';
+import { HomePage } from './pages/HomePage';
 import './App.css';
 
 function Header() {
@@ -112,27 +113,7 @@ function Router() {
   }
 
   // Homepage
-  return (
-    <div className="page">
-      <section className="hero">
-        <h1>Welcome to the Marketplace</h1>
-        <p>Browse games, gift cards, and more.</p>
-        <a href="/store" className="btn-primary">Browse Store</a>
-      </section>
-
-      <section className="section">
-        <h2>Top Games</h2>
-        <div className="placeholder-grid">
-          {['Minecraft', 'Elden Ring', 'Stardew Valley', 'Cyberpunk 2077'].map((name) => (
-            <div key={name} className="card-placeholder">
-              <div className="card-image" />
-              <div className="card-title">{name}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-    </div>
-  );
+  return <HomePage />;
 }
 
 function AppContent() {

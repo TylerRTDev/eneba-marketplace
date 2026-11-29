@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Task 10 - feat/homepage-ui
+
+#### Added
+- Dynamic homepage fetching blocks from `/api/homepage`
+- Banner block with hero section from featured products
+- Product list blocks for Best Sellers, Deals, Gift Cards, Upcoming
+- Each block renders its own component based on `type`
+- Loading skeleton matching page layout
+- Error state with fallback prompt
+- Empty state when no blocks returned
+
 ### Task 9 - feat/homepage-api
 
 #### Added
