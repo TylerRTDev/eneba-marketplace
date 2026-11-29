@@ -7,6 +7,7 @@ import { SearchPage } from './pages/SearchPage';
 import { HomePage } from './pages/HomePage';
 import { CartPage } from './pages/CartPage';
 import { AccountPage } from './pages/AccountPage';
+import { CheckoutSuccessPage } from './pages/CheckoutSuccessPage';
 import './App.css';
 
 function Header() {
@@ -103,6 +104,10 @@ function Router() {
 
   if (path.startsWith('/search')) {
     return <SearchPage />;
+  }
+
+  if (path.startsWith('/checkout')) {
+    return <CheckoutSuccessPage />;
   }
 
   if (path.startsWith('/cart')) {

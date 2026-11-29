@@ -1,6 +1,7 @@
+# ── Testing Environment ──
 services:
   - type: web
-    name: eneba-marketplace
+    name: eneba-marketplace-testing
     env: docker
     region: frankfurt
     plan: free
@@ -8,18 +9,24 @@ services:
     envVars:
       - key: DATABASE_URL
         fromDatabase:
-          name: eneba-db
+          name: eneba-db-testing
           property: connectionString
       - key: JWT_SECRET
         generateValue: true
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
       - key: PORT
-        value: 8080
+        value: 10000
       - key: CLIENT_URL
-        value: https://eneba-marketplace.onrender.com
+        value: https://eneba-marketplace-testing.onrender.com
+      - key: MIGRATIONS_DIR
+        value: /migrations
 
 databases:
-  - name: eneba-db
+  - name: eneba-db-testing
     region: frankfurt
     plan: free
-    databaseName: eneba
+    databaseName: eneba_testing
     ipAllowList: []
