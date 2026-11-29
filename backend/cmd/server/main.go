@@ -33,6 +33,10 @@ func main() {
 		if err := runMigrations(db); err != nil {
 			log.Printf("migration: %v", err)
 		}
+		// Seed data (idempotent)
+		if err := runSeed(db); err != nil {
+			log.Printf("seed: %v", err)
+		}
 	}
 
 	authHandler := handler.NewAuthHandler(db)
@@ -172,6 +176,28 @@ func runMigrations(db *sql.DB) error {
 		tx.Commit()
 		log.Printf("migrated: %s", filename)
 	}
+	return nil
+}
+
+func runSeed(db *sql.DB) error {
+	// Check if seed has already run
+	var productCount int
+	db.QueryRow("SELECT COUNT(*) FROM products").Scan(&productCount)
+	if productCount > 0 {
+		return nil
+	}
+
+	_ = db.Exec(`INSERT INTO categories (name, slug) VALUES ('Games', 'games') ON CONFLICT (slug) DO NOTHING`)
+	_ = db.Exec(`INSERT INTO categories (name, slug) VALUES ('Gift Cards', 'gift-cards') ON CONFLICT (slug) DO NOTHING`)
+	_ = db.Exec(`INSERT INTO categories (name, slug) VALUES ('DLC', 'dlc') ON CONFLICT (slug) DO NOTHING`)
+	_ = db.Exec(`INSERT INTO categories (name, slug) VALUES ('Subscriptions', 'subscriptions') ON CONFLICT (slug) DO NOTHING`)
+
+	_ = db.Exec(`INSERT INTO sellers (name, slug) VALUES ('GameKey Direct', 'gamekey-direct') ON CONFLICT (slug) DO NOTHING`)
+	_ = db.Exec(`INSERT INTO sellers (name, slug) VALUES ('Digital Store', 'digital-store') ON CONFLICT (slug) DO NOTHING`)
+	_ = db.Exec(`INSERT INTO sellers (name, slug) VALUES ('KeyHub', 'keyhub') ON CONFLICT (slug) DO NOTHING`)
+	_ = db.Exec(`INSERT INTO sellers (name, slug) VALUES ('Gamer Paradise', 'gamer-paradise') ON CONFLICT (slug) DO NOTHING`)
+
+	log.Println("seed data loaded (if not already present)")
 	return nil
 }
 
