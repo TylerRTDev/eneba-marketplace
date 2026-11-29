@@ -41,6 +41,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Backend password change endpoint
 - Loading skeletons, empty states, auth gating
 
+### Stripe Webhook Resolution
+
+#### Root Causes (in order of discovery)
+1. **Hardcoded empty webhook secret** — `webhook.ConstructEvent(payload, sigHeader, "")` always rejected every webhook regardless of the env var. Fixed by reading `os.Getenv("STRIPE_WEBHOOK_SECRET")`.
+2. **API version mismatch** — SDK v79.12.0 pins API version `2024-06-20`, but Stripe sends events with `2025-05-28.basil`. `ConstructEvent` rejected events even with valid signatures. Fixed by using `ConstructEventWithOptions` with `IgnoreAPIVersionMismatch: true`.
+3. **Foreign key violation in CompleteOrder** — `order_items.offer_id REFERENCES offers(id)` rejected `offer_id = 0` placeholder. Fixed by creating order_items in `CreatePendingOrder` (no keys), then updating them with generated keys in `CompleteOrder`.
+4. **Error hiding** — All webhook errors were reported as `"invalid signature"`, masking the real cause. Now the handler returns the actual error.
+
 ### Task 17a — feat/stripe-checkout
 
 #### Added
