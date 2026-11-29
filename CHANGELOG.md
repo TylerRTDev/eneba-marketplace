@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
+### Initial Added
 
 - Initial project scaffold: React+TypeScript frontend, Go backend, PostgreSQL
 - Marketplace catalog with filtering, sorting, and pagination
@@ -21,6 +21,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Unit, integration, E2E, and performance test suites
 - CI pipeline via GitHub Actions
 - Render deployment configuration
+
+### Task 1 - feat/scaffold-project
+
+- Go 1.24 module with health check endpoint at `/api/health`
+- React+Vite+TypeScript frontend scaffold (Vite template, build tooling)
+- Backend directory structure: `cmd/server/`, `internal/` (handler, middleware, model, store, service)
+- GitHub Actions CI workflow (Go vet + test, frontend lint + build)
+- Dockerfile for multi-stage Go backend build (alpine runtime)
+- Render deployment configuration (render.yaml with web service + PostgreSQL)
+- `.gitignore` with project-specific exclusions (Go binaries, node_modules, .env, dist)
 
 ### Security
 

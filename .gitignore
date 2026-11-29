@@ -28,6 +28,7 @@ Thumbs.db
 *.dll
 *.so
 *.dylib
+backend/server
 
 # Test binaries
 *.test
