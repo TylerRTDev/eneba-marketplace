@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { OrderHistoryPage } from './OrderHistoryPage';
 
 function apiURL(path: string): string {
-  return (import.meta.env.VITE_API_URL || 'http://192.168.0.11:4000') + path;
+  return (import.meta.env.VITE_API_URL || '') + path;
 }
 
 type AccountTab = 'profile' | 'orders' | 'settings';

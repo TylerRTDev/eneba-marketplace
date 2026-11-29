@@ -549,3 +549,17 @@ These tracks run alongside development (not sequential). Each should be integrat
 - [ ] All tests pass
 - [ ] Agent chat history exported and included in deliverables
 - [ ] Final review with human
+
+## Phase 9 — Production Setup (Future)
+
+### Task 20 — Production Environment Setup
+**Description:** Push `main` branch to GitHub, create production environment, configure production secrets and domain.
+
+**Acceptance criteria:**
+- [ ] `main` branch pushed to GitHub
+- [ ] Production Render service created from `main` branch
+- [ ] Production Postgres database created
+- [ ] All environment secrets set in Render dashboard (JWT_SECRET, STRIPE_KEYS, DATABASE_URL)
+- [ ] Stripe webhook configured for production URL
+- [ ] Health check endpoint verified on production
+- [ ] Custom domain configured (optional)

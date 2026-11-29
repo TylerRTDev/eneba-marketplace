@@ -1,8 +1,9 @@
 const ENV_API = import.meta.env.VITE_API_URL;
 
 function apiURL(path: string): string {
+  // On Render (same origin), use relative URLs
   if (ENV_API) return ENV_API + path;
-  return 'http://192.168.0.11:4000' + path;
+  return path;
 }
 
 interface RequestOptions {

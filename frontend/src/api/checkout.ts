@@ -4,7 +4,7 @@ const ENV_API = import.meta.env.VITE_API_URL;
 
 function apiURL(path: string): string {
   if (ENV_API) return ENV_API + path;
-  return 'http://192.168.0.11:4000' + path;
+  return path;
 }
 
 export interface CartItem {

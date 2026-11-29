@@ -20,7 +20,7 @@ function toProducts(results: SearchResult[]): Product[] {
 const SEARCH_API = import.meta.env.VITE_API_URL;
 
 function searchURL(q: string): string {
-  const base = SEARCH_API || 'http://192.168.0.11:4000';
+  const base = SEARCH_API || '';
   return base + '/api/search?q=' + encodeURIComponent(q);
 }
 

@@ -16,7 +16,7 @@ export interface HomepageBlock {
 const HOME_API = import.meta.env.VITE_API_URL;
 
 function homeURL(): string {
-  return (HOME_API || 'http://192.168.0.11:4000') + '/api/homepage';
+  return (HOME_API || '') + '/api/homepage';
 }
 
 export async function fetchHomepage(): Promise<HomepageBlock[]> {
