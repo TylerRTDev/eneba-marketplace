@@ -114,6 +114,16 @@ function queryString(params: ProductsQuery): string {
   return parts.length ? '?' + parts.join('&') : '';
 }
 
+export interface SearchResult {
+  id: number;
+  name: string;
+  slug: string;
+  image_url: string;
+  min_price: number;
+  platforms: string;
+  similarity: number;
+}
+
 export const api = {
   register: (email: string, password: string) =>
     request<AuthResponse>('/api/auth/register', {
@@ -147,4 +157,6 @@ export const api = {
   listCategories: () => request<Category[]>('/api/categories'),
 
   getFilterOptions: () => request<FilterOptions>('/api/filter-options'),
+
+  search: (q: string) => request<SearchResult[]>(`/api/search?q=${encodeURIComponent(q)}`),
 };

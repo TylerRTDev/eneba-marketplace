@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Task 8 - feat/search-ui
+
+#### Added
+- Search results page at `/search?q=term`
+- Header search bar submits on Enter → navigates to search results
+- Search results displayed in product grid format
+- Uses raw fetch for search API (avoids type mismatch)
+- No results state and error state handled
+
 ### Task 7 - feat/search-backend
 
 #### Added

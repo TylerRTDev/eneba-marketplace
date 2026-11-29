@@ -3,11 +3,21 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { AuthPage } from './pages/AuthPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { ProductPage } from './pages/ProductPage';
+import { SearchPage } from './pages/SearchPage';
 import './App.css';
 
 function Header() {
   const { user, logout } = useAuth();
   const [showMobileMenu, setShowMobileMenu] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const handleSearch = (e: React.FormEvent | React.KeyboardEvent) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    if (!q) return;
+    window.history.pushState(null, '', `/search?q=${encodeURIComponent(q)}`);
+    window.dispatchEvent(new Event('popstate'));
+  };
 
   return (
     <header className="app-header">
@@ -15,7 +25,15 @@ function Header() {
         <a href="/" className="logo">Eneba</a>
 
         <div className="header-search">
-          <input type="search" placeholder="Search games, gift cards..." />
+          <form onSubmit={handleSearch}>
+            <input
+              type="search"
+              placeholder="Search games, gift cards..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSearch(e)}
+            />
+          </form>
         </div>
 
         <nav className={`header-nav ${showMobileMenu ? 'open' : ''}`}>
@@ -78,6 +96,10 @@ function Router() {
 
   if (path.startsWith('/products/')) {
     return <ProductPage />;
+  }
+
+  if (path.startsWith('/search')) {
+    return <SearchPage />;
   }
 
   if (user && path.startsWith('/account')) {
