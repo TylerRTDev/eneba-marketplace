@@ -1097,10 +1097,11 @@ main {
 
 .account-content-area .offers-table td,
 .account-content-area .offers-table th {
-  padding: 0.65rem 0.85rem;
+  padding: 0.75rem 1rem;
   border-bottom: 1px solid #e0e0e0;
   color: #444;
   font-size: 0.95rem;
+  text-align: left;
 }
 
 .account-content-area .offers-table th {
@@ -1109,6 +1110,7 @@ main {
   text-transform: uppercase;
   letter-spacing: 0.03em;
   font-weight: 600;
+  text-align: left;
 }
 
 .account-content-area .offers-table td:first-child {
@@ -1125,7 +1127,7 @@ main {
   font-family: var(--font-mono);
   font-size: 0.95rem;
   background: #f5f5f5;
-  padding: 0.4rem 0.65rem;
+  padding: 0.45rem 0.75rem;
   color: #333;
   letter-spacing: 0.02em;
   border: 1px solid #ddd;
