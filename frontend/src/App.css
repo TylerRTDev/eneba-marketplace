@@ -2044,6 +2044,55 @@ main {
     margin: 1rem 0;
   }
 
+  .account-content-area .offers-table td,
+  .account-content-area .offers-table th {
+    padding: 0.5rem 0.5rem;
+  }
+
+  .order-key-cell {
+    flex-wrap: wrap;
+  }
+
+  .offers-table {
+    display: block;
+  }
+
+  .offers-table thead {
+    display: none;
+  }
+
+  .offers-table tbody,
+  .offers-table tr {
+    display: block;
+  }
+
+  .offers-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.4rem 0.5rem;
+    border-bottom: 1px solid #e0e0e0;
+    font-size: 0.9rem;
+  }
+
+  .offers-table td::before {
+    content: attr(data-label);
+    color: #888;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-right: 1rem;
+  }
+
+  .order-card-summary {
+    gap: var(--space-sm);
+    font-size: 0.82rem;
+  }
+
+  .account-content-area .order-card-header {
+    padding: var(--space-sm) var(--space-md);
+  }
+
   /* Homepage carousel → stacked grid on mobile */
   .carousel-track {
     display: grid;

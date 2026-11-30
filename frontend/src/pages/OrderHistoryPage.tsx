@@ -131,9 +131,9 @@ function OrderCard({ order }: { order: Order }) {
               <tbody>
                 {items.map((item) => (
                   <tr key={item.id}>
-                    <td>{item.product_name}</td>
-                    <td>€{Number(item.price_at_purchase).toFixed(2)}</td>
-                    <td className="order-key-cell">
+                    <td data-label="Product">{item.product_name}</td>
+                    <td data-label="Price">€{Number(item.price_at_purchase).toFixed(2)}</td>
+                    <td className="order-key-cell" data-label="Key">
                       <code className="order-key">{item.digital_key}</code>
                       <button
                         className="btn-link btn-small"
