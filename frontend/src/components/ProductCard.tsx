@@ -49,7 +49,11 @@ export function ProductCard({ product, bordered }: ProductCardProps) {
         <div className="product-card-actions">
           <a href={`/products/${product.slug}`} className="btn-primary btn-small"
             onClick={(e) => e.stopPropagation()}>
-            Buy now
+            Add to cart
+          </a>
+          <a href={`/products/${product.slug}`} className="btn-outline btn-small card-view-offers"
+            onClick={(e) => e.stopPropagation()}>
+            View offers
           </a>
         </div>
       </div>

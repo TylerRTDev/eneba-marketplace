@@ -718,9 +718,21 @@ main {
   opacity: 1;
 }
 
+.product-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
 .product-card-actions .btn-primary {
   width: 100%;
   text-align: center;
+}
+
+.card-view-offers {
+  width: 100%;
+  text-align: center;
+  font-size: 0.72rem;
 }
 
 .product-card-placeholder svg {
