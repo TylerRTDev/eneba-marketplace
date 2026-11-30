@@ -5,13 +5,16 @@ interface ProductCardProps {
   bordered?: boolean;
 }
 
-function placeholderSVG(): string {
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120"><rect width="160" height="120" fill="#2f0f73"/><rect x="40" y="30" width="80" height="60" rx="4" fill="#4618ac" opacity="0.4"/><text x="80" y="65" text-anchor="middle" fill="#fad318" font-size="10" font-weight="700">GAME</text></svg>';
+function placeholderSVG(categoryId: number | null): string {
+  const isGift = categoryId === 2;
+  var label = isGift ? 'GIFT CARD' : 'GAME';
+  var bgColor = isGift ? '5825cc' : '4618ac';
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120"><rect width="160" height="120" fill="#2f0f73"/><rect x="25" y="25" width="110" height="70" rx="4" fill="#' + bgColor + '" opacity="0.4"/><text x="80" y="68" text-anchor="middle" fill="#fad318" font-size="9" font-weight="700">' + label + '</text></svg>';
 }
 
 export function ProductCard({ product, bordered }: ProductCardProps) {
   const link = `/products/${product.slug}`;
-  const placeholder = placeholderSVG();
+  const placeholder = placeholderSVG(product.category_id);
 
   return (
     <a href={link} className={`product-card ${bordered ? 'product-card-bordered' : ''}`}>
