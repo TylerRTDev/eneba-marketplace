@@ -2043,6 +2043,43 @@ main {
   .order-confirm-card {
     margin: 1rem 0;
   }
+
+  /* Homepage carousel → stacked grid on mobile */
+  .carousel-track {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-sm);
+    overflow: visible;
+  }
+
+  .carousel-card {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    flex: auto;
+  }
+
+  .carousel-card-img {
+    width: 120px;
+    height: auto;
+    min-height: 140px;
+    flex-shrink: 0;
+  }
+
+  .carousel-card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .carousel-card-body .product-card-actions {
+    margin-top: auto;
+  }
+
+  /* Hide carousel arrows on mobile */
+  .carousel-arrow {
+    display: none;
+  }
 }
 
 @media (max-width: 375px) {
