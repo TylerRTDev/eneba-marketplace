@@ -66,7 +66,6 @@ function ProductListBlock({ title, products }: { title: string; products: Produc
         {products.map((p) => (
           <CarouselCard key={p.id} product={p} />
         ))}
-        ))}
       </div>
     </section>
   );
