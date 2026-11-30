@@ -34,11 +34,8 @@ function ProductListBlock({ title, products }: { title: string; products: Produc
         {products.map((p) => (
           <a key={p.id} href={`/products/${p.slug}`} className="product-card product-card-bordered">
             <div className="product-card-image">
-              {p.image_url ? (
-                <img src={p.image_url} alt={p.name} loading="lazy" />
-              ) : (
-                <div className="product-card-placeholder" />
-              )}
+              <img src={p.image_url} alt={p.name} loading="lazy"
+                onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
             </div>
             <div className="product-card-platform">
               <span>Steam</span>

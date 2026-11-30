@@ -76,11 +76,9 @@ export function ProductPage() {
         {/* Left: cover image + details */}
         <div className="product-detail-left">
           <div className="product-detail-image">
-            {product.image_url ? (
-              <img src={product.image_url} alt={product.name} />
-            ) : (
-              <div className="product-detail-placeholder" />
-            )}
+            <img src={product.image_url} alt={product.name}
+              onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+            <div className="product-detail-placeholder" />
           </div>
 
           <h1 className="product-detail-title">{product.name}</h1>
