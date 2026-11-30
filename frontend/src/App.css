@@ -306,7 +306,14 @@ main {
   align-items: center;
   gap: 0;
   height: 50px;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.category-nav-links::-webkit-scrollbar {
+  display: none;
 }
 
 .category-nav-links a {
