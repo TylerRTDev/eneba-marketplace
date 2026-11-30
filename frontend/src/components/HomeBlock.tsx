@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type ReactNode } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { HomepageBlock } from '../api/homepage';
 import type { BannerSlide } from '../api/homepage';
 import type { Product } from '../api/client';
