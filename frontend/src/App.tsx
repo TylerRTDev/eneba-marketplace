@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AuthPage } from './pages/AuthPage';
 import { CatalogPage } from './pages/CatalogPage';
@@ -8,6 +8,7 @@ import { HomePage } from './pages/HomePage';
 import { CartPage } from './pages/CartPage';
 import { AccountPage } from './pages/AccountPage';
 import { SearchIcon, ShoppingCartIcon, UserIcon, UserCircleIcon, Gamepad2Icon, MenuIcon } from 'lucide-react';
+import { fetchCart } from './api/checkout';
 import { CheckoutSuccessPage } from './pages/CheckoutSuccessPage';
 import './App.css';
 
@@ -16,6 +17,24 @@ function Header() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [cartCount, setCartCount] = useState(0);
+
+  const loadCartCount = useCallback(async () => {
+    if (!user) { setCartCount(0); return; }
+    try {
+      const cart = await fetchCart();
+      setCartCount(cart.items.length);
+    } catch { setCartCount(0); }
+  }, [user]);
+
+  useEffect(() => { loadCartCount(); }, [loadCartCount]);
+
+  // Refresh cart count every 5s and when page is shown
+  useEffect(() => {
+    const interval = setInterval(loadCartCount, 5000);
+    window.addEventListener('focus', loadCartCount);
+    return () => { clearInterval(interval); window.removeEventListener('focus', loadCartCount); };
+  }, [loadCartCount]);
 
   const handleSearch = (e: React.FormEvent | React.KeyboardEvent) => {
     e.preventDefault();
@@ -65,7 +84,7 @@ function Header() {
               <a href="/auth" className="header-icon-link" title="Sign in"><UserIcon size={24} /></a>
             )}
             <a href="/cart" className="header-icon-link" title="Cart">
-              <ShoppingCartIcon size={24} /><span className="cart-badge">0</span>
+              <ShoppingCartIcon size={24} /><span className="cart-badge">{cartCount}</span>
             </a>
           </div>
         </div>
