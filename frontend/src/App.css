@@ -269,6 +269,7 @@ main {
   display: flex;
   align-items: center;
   border-bottom: 1px solid var(--border);
+  margin-bottom: var(--space-md);
 }
 
 .category-nav-inner {
