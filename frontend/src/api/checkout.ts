@@ -16,6 +16,7 @@ export interface CartItem {
   price: number;
   platform: string;
   region: string;
+  quantity: number;
 }
 
 interface CartResponse {

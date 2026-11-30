@@ -78,6 +78,7 @@ function CarouselCard({ product: p }: { product: Product }) {
   const [adding, setAdding] = useState(false);
   const [outOfStock, setOutOfStock] = useState(false);
   const [added, setAdded] = useState(0);
+  const [limitReached, setLimitReached] = useState(false);
 
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault();

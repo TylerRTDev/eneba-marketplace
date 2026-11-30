@@ -4,7 +4,7 @@ import { RegisterForm } from '../components/RegisterForm';
 import { useAuth } from '../context/AuthContext';
 
 export function AuthPage() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
 
   if (user) {
