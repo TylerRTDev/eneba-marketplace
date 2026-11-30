@@ -1,3 +1,7 @@
+import { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { addToCart } from '../api/checkout';
+import { api } from '../api/client';
 import type { Product } from '../api/client';
 
 interface ProductCardProps {
@@ -6,9 +10,27 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, bordered }: ProductCardProps) {
+  const { user } = useAuth();
+  const [adding, setAdding] = useState(false);
   const link = `/products/${product.slug}`;
 
   const isFakeUrl = (url: string) => url.includes('cdn.eneba') || url.includes('placeholder');
+
+  const handleAddToCart = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!user) { window.location.href = '/auth'; return; }
+    setAdding(true);
+    try {
+      const prod = await api.getProduct(product.slug);
+      if (prod.offers && prod.offers.length > 0) {
+        const cheapest = prod.offers.reduce((a, b) => a.price < b.price ? a : b);
+        await addToCart(cheapest.id);
+        window.location.href = '/cart';
+      }
+    } catch {}
+    setAdding(false);
+  };
 
   return (
     <a href={link} className={`product-card ${bordered ? 'product-card-bordered' : ''}`}>
@@ -36,11 +58,11 @@ export function ProductCard({ product, bordered }: ProductCardProps) {
           <span className="product-card-stock">In Stock</span>
         </div>
         <div className="product-card-actions">
-          <a href={`/products/${product.slug}`} className="btn-primary btn-small"
-            onClick={(e) => e.stopPropagation()}>
-            Add to cart
-          </a>
-          <a href={`/products/${product.slug}`} className="btn-outline btn-small card-view-offers"
+          <button className="btn-primary btn-small" onClick={handleAddToCart}
+            disabled={adding}>
+            {adding ? 'Adding...' : 'Add to cart'}
+          </button>
+          <a href={link} className="btn-outline btn-small card-view-offers"
             onClick={(e) => e.stopPropagation()}>
             View offers
           </a>

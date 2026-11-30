@@ -1,4 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { addToCart } from '../api/checkout';
+import { api } from '../api/client';
 import type { HomepageBlock } from '../api/homepage';
 import type { BannerSlide } from '../api/homepage';
 import type { Product } from '../api/client';
@@ -61,34 +64,60 @@ function ProductListBlock({ title, products }: { title: string; products: Produc
       </div>
       <div className="carousel-track" ref={scrollRef}>
         {products.map((p) => (
-          <a key={p.id} href={`/products/${p.slug}`} className="carousel-card">
-            <div className="carousel-card-img">
-              {p.image_url && !p.image_url.includes('cdn.eneba') && !p.image_url.includes('placeholder') ? (
-                <img src={p.image_url} alt={p.name} loading="lazy" />
-              ) : null}
-            </div>
-            <div className="carousel-card-body">
-              <div className="carousel-card-title">{p.name}</div>
-              <span className="product-card-region">Global</span>
-              <div className="carousel-card-price-row">
-                <span className="product-card-from">From</span>
-                <span className="product-card-price">€9.99</span>
-              </div>
-              <div className="product-card-actions">
-                <a href={`/products/${p.slug}`} className="btn-primary btn-small"
-                  onClick={(e) => e.stopPropagation()}>
-                  Add to cart
-                </a>
-                <a href={`/products/${p.slug}`} className="btn-outline btn-small card-view-offers"
-                  onClick={(e) => e.stopPropagation()}>
-                  View offers
-                </a>
-              </div>
-            </div>
-          </a>
+          <CarouselCard key={p.id} product={p} />
+        ))}
         ))}
       </div>
     </section>
+  );
+}
+
+function CarouselCard({ product: p }: { product: Product }) {
+  const { user } = useAuth();
+  const [adding, setAdding] = useState(false);
+
+  const handleAddToCart = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!user) { window.location.href = '/auth'; return; }
+    setAdding(true);
+    try {
+      const prod = await api.getProduct(p.slug);
+      if (prod.offers && prod.offers.length > 0) {
+        const cheapest = prod.offers.reduce((a, b) => a.price < b.price ? a : b);
+        await addToCart(cheapest.id);
+        window.location.href = '/cart';
+      }
+    } catch {}
+    setAdding(false);
+  };
+
+  return (
+    <a href={`/products/${p.slug}`} className="carousel-card">
+      <div className="carousel-card-img">
+        {p.image_url && !p.image_url.includes('cdn.eneba') && !p.image_url.includes('placeholder') ? (
+          <img src={p.image_url} alt={p.name} loading="lazy" />
+        ) : null}
+      </div>
+      <div className="carousel-card-body">
+        <div className="carousel-card-title">{p.name}</div>
+        <span className="product-card-region">Global</span>
+        <div className="carousel-card-price-row">
+          <span className="product-card-from">From</span>
+          <span className="product-card-price">€9.99</span>
+        </div>
+        <div className="product-card-actions">
+          <button className="btn-primary btn-small" onClick={handleAddToCart}
+            disabled={adding}>
+            {adding ? 'Adding...' : 'Add to cart'}
+          </button>
+          <a href={`/products/${p.slug}`} className="btn-outline btn-small card-view-offers"
+            onClick={(e) => e.stopPropagation()}>
+            View offers
+          </a>
+        </div>
+      </div>
+    </a>
   );
 }
 
