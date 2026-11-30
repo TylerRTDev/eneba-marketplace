@@ -46,6 +46,12 @@ export function ProductCard({ product, bordered }: ProductCardProps) {
           <span className="product-card-price">€9.99</span>
           <span className="product-card-stock">In Stock</span>
         </div>
+        <div className="product-card-actions">
+          <a href={`/products/${product.slug}`} className="btn-primary btn-small"
+            onClick={(e) => e.stopPropagation()}>
+            Buy now
+          </a>
+        </div>
       </div>
     </a>
   );

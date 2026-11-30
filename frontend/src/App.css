@@ -707,6 +707,15 @@ main {
   margin-left: auto;
 }
 
+.product-card-actions {
+  margin-top: 0.35rem;
+}
+
+.product-card-actions .btn-primary {
+  width: 100%;
+  text-align: center;
+}
+
 .product-card-placeholder svg {
   width: 100%;
   height: 100%;
