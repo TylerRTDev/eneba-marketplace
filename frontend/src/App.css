@@ -709,13 +709,6 @@ main {
 
 .product-card-actions {
   margin-top: 0.35rem;
-  opacity: 0;
-  transition: opacity var(--transition-fast);
-}
-
-.product-card:hover .product-card-actions,
-.carousel-card:hover .product-card-actions {
-  opacity: 1;
 }
 
 .product-card-actions {
