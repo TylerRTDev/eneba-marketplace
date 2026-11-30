@@ -501,9 +501,10 @@ main {
   padding: 0.4rem 0.5rem;
   border: 1px solid var(--border);
   border-radius: 0;
-  background: transparent;
-  color: var(--text-primary);
+  background: var(--accent);
+  color: #000;
   font-size: 0.82rem;
+  font-weight: 600;
 }
 
 .active-filters {
