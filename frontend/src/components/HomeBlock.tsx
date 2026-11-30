@@ -74,6 +74,7 @@ function ProductListBlock({ title, products }: { title: string; products: Produc
 function CarouselCard({ product: p }: { product: Product }) {
   const { user } = useAuth();
   const [adding, setAdding] = useState(false);
+  const [outOfStock, setOutOfStock] = useState(false);
 
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -83,10 +84,12 @@ function CarouselCard({ product: p }: { product: Product }) {
     try {
       const prod = await api.getProduct(p.slug);
       if (prod.offers && prod.offers.length > 0) {
-        const cheapest = prod.offers.reduce((a, b) => a.price < b.price ? a : b);
+        const inStock = prod.offers.filter(o => o.stock > 0);
+        if (inStock.length === 0) { setOutOfStock(true); return; }
+        const cheapest = inStock.reduce((a, b) => a.price < b.price ? a : b);
         await addToCart(cheapest.id);
         window.location.href = '/cart';
-      }
+      } else { setOutOfStock(true); }
     } catch {}
     setAdding(false);
   };
@@ -107,8 +110,8 @@ function CarouselCard({ product: p }: { product: Product }) {
         </div>
         <div className="product-card-actions">
           <button className="btn-primary btn-small" onClick={handleAddToCart}
-            disabled={adding}>
-            {adding ? 'Adding...' : 'Add to cart'}
+            disabled={adding || outOfStock}>
+            {outOfStock ? 'Out of stock' : adding ? 'Adding...' : 'Add to cart'}
           </button>
           <a href={`/products/${p.slug}`} className="btn-outline btn-small card-view-offers"
             onClick={(e) => e.stopPropagation()}>

@@ -12,6 +12,7 @@ interface ProductCardProps {
 export function ProductCard({ product, bordered }: ProductCardProps) {
   const { user } = useAuth();
   const [adding, setAdding] = useState(false);
+  const [outOfStock, setOutOfStock] = useState(false);
   const link = `/products/${product.slug}`;
 
   const isFakeUrl = (url: string) => url.includes('cdn.eneba') || url.includes('placeholder');
@@ -24,10 +25,12 @@ export function ProductCard({ product, bordered }: ProductCardProps) {
     try {
       const prod = await api.getProduct(product.slug);
       if (prod.offers && prod.offers.length > 0) {
-        const cheapest = prod.offers.reduce((a, b) => a.price < b.price ? a : b);
+        const inStock = prod.offers.filter(o => o.stock > 0);
+        if (inStock.length === 0) { setOutOfStock(true); return; }
+        const cheapest = inStock.reduce((a, b) => a.price < b.price ? a : b);
         await addToCart(cheapest.id);
         window.location.href = '/cart';
-      }
+      } else { setOutOfStock(true); }
     } catch {}
     setAdding(false);
   };
@@ -59,8 +62,8 @@ export function ProductCard({ product, bordered }: ProductCardProps) {
         </div>
         <div className="product-card-actions">
           <button className="btn-primary btn-small" onClick={handleAddToCart}
-            disabled={adding}>
-            {adding ? 'Adding...' : 'Add to cart'}
+            disabled={adding || outOfStock}>
+            {outOfStock ? 'Out of stock' : adding ? 'Adding...' : 'Add to cart'}
           </button>
           <a href={link} className="btn-outline btn-small card-view-offers"
             onClick={(e) => e.stopPropagation()}>
