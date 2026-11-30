@@ -65,11 +65,7 @@ export function CatalogPage() {
     <div className="catalog-page">
       {/* Toolbar: results count left, sort right */}
       <div className="catalog-toolbar">
-        <div>
-          <span className="catalog-count">
-            {result ? `${result.total} product${result.total !== 1 ? 's' : ''} found` : ''}
-          </span>
-        </div>
+        <div></div>
         <div className="catalog-toolbar-right">
           <label>Sort</label>
           <select className="catalog-sort" value={filters.sort ?? ''}

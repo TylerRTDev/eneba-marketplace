@@ -35,6 +35,7 @@ function CollapsibleSection({ title, items, selected, onSelect }: {
 }
 
 export function FilterSidebar({ options, filters, onFilterChange }: FilterSidebarProps) {
+  const [collapsed, setCollapsed] = useState(false);
   const [minPrice, setMinPrice] = useState(filters.min_price ?? '');
   const [maxPrice, setMaxPrice] = useState(filters.max_price ?? '');
 
@@ -56,9 +57,12 @@ export function FilterSidebar({ options, filters, onFilterChange }: FilterSideba
     <div className="filter-sidebar">
       <div className="filter-header">
         <h3>Filters</h3>
+        <button className="filter-collapse-btn" onClick={() => setCollapsed(!collapsed)}>
+          {collapsed ? 'Show filters' : 'Hide filters'}
+        </button>
       </div>
 
-      <CollapsibleSection
+      {!collapsed && <><CollapsibleSection
         title="Platform"
         items={options?.platforms?.map((p) => ({ value: p, label: p })) ?? []}
         selected={filters.platform}
@@ -92,6 +96,7 @@ export function FilterSidebar({ options, filters, onFilterChange }: FilterSideba
           <button type="submit" className="btn-primary btn-small" style={{ padding: '0.3rem 0.5rem', fontSize: '0.72rem' }}>Apply</button>
         </form>
       </div>
+      </>}
     </div>
   );
 }

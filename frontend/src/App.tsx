@@ -15,6 +15,7 @@ import './App.css';
 function Header() {
   const { user } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [searchMobileOpen, setSearchMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [cartCount, setCartCount] = useState(0);
@@ -29,7 +30,6 @@ function Header() {
 
   useEffect(() => { loadCartCount(); }, [loadCartCount]);
 
-  // Refresh cart count every 5s and when page is shown
   useEffect(() => {
     const interval = setInterval(loadCartCount, 5000);
     window.addEventListener('focus', loadCartCount);
@@ -42,15 +42,24 @@ function Header() {
     if (!q) return;
     window.history.pushState(null, '', `/search?q=${encodeURIComponent(q)}`);
     window.dispatchEvent(new Event('popstate'));
+    setSearchMobileOpen(false);
   };
 
   return (
     <>
       <header className="app-header">
         <div className="header-inner">
+          {/* Mobile: menu icon */}
+          <button className="mobile-menu-hamburger" onClick={() => setDrawerOpen(!drawerOpen)}
+            aria-label="Open menu">
+            <MenuIcon size={24} />
+          </button>
+
+          {/* Logo visible on desktop, hidden on mobile */}
           <a href="/" className="logo"><Gamepad2Icon size={24} /> eneba</a>
 
-          <div className="header-search">
+          {/* Desktop search bar */}
+          <div className="header-search header-search-desktop">
             <SearchIcon className="header-search-icon" size={20} />
             <form onSubmit={handleSearch}>
               <input
@@ -64,6 +73,12 @@ function Header() {
           </div>
 
           <div className="header-actions">
+            {/* Mobile search toggle */}
+            <button className="mobile-search-toggle" onClick={() => setSearchMobileOpen(!searchMobileOpen)}
+              aria-label="Toggle search">
+              <SearchIcon size={24} />
+            </button>
+
             {user ? (
               <div className="header-icon-link" style={{ position: 'relative', cursor: 'pointer' }}
                 onClick={() => setUserMenuOpen(!userMenuOpen)} title="Account">
@@ -88,22 +103,58 @@ function Header() {
             </a>
           </div>
         </div>
+
+        {/* Mobile search overlay */}
+        {searchMobileOpen && (
+          <div className="mobile-search-overlay">
+            <form onSubmit={handleSearch} className="mobile-search-form">
+              <input
+                type="search"
+                placeholder="Search games, gift cards..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                autoFocus
+              />
+              <button type="button" className="mobile-search-close"
+                onClick={() => setSearchMobileOpen(false)}>Cancel</button>
+            </form>
+          </div>
+        )}
       </header>
 
-      <div className="category-nav">
-        <div className="category-nav-inner">
-          <button className="category-nav-toggle" onClick={() => setDrawerOpen(!drawerOpen)}>
-            <MenuIcon size={18} /> Categories
-          </button>
-          <nav className="category-nav-links">
-            <a href="/store">Games</a>
-            <a href="/store?type=gift-cards">Gift Cards</a>
-            <a href="/store?type=dlc">DLC</a>
-            <a href="/store">Top Up</a>
-            <a href="/store">Subscriptions</a>
-          </nav>
-        </div>
-      </div>
+      {/* Full-screen drawer on mobile, side drawer on desktop */}
+      {drawerOpen && (
+        <>
+          <div className={`drawer-overlay ${drawerOpen ? 'open' : ''}`} onClick={() => setDrawerOpen(false)} />
+          <div className={`mobile-drawer ${drawerOpen ? 'open' : ''}`}>
+            <div className="mobile-drawer-header">
+              <h3>Menu</h3>
+              <button onClick={() => setDrawerOpen(false)} className="btn-link"
+                style={{ color: 'var(--text-secondary)' }}>✕</button>
+            </div>
+            <nav className="mobile-drawer-links">
+              <a href="/" onClick={() => setDrawerOpen(false)}>Home</a>
+              <a href="/store" onClick={() => setDrawerOpen(false)}>Games</a>
+              <a href="/store?type=gift-cards" onClick={() => setDrawerOpen(false)}>Gift Cards</a>
+              <a href="/store?type=dlc" onClick={() => setDrawerOpen(false)}>DLC</a>
+              <a href="/store" onClick={() => setDrawerOpen(false)}>Top Up</a>
+              <a href="/store" onClick={() => setDrawerOpen(false)}>Subscriptions</a>
+              <div className="mobile-drawer-divider" />
+              <a href="/cart" onClick={() => setDrawerOpen(false)}>Cart</a>
+              {user ? (
+                <>
+                  <a href="/account" onClick={() => setDrawerOpen(false)}>Account</a>
+                  <a href="/account/orders" onClick={() => setDrawerOpen(false)}>Orders</a>
+                  <button onClick={() => { sessionStorage.removeItem('auth'); window.location.href = '/'; }}
+                    className="mobile-drawer-link-btn">Sign Out</button>
+                </>
+              ) : (
+                <a href="/auth" onClick={() => setDrawerOpen(false)}>Sign In</a>
+              )}
+            </nav>
+          </div>
+        </>
+      )}
 
       {drawerOpen && (
         <>
