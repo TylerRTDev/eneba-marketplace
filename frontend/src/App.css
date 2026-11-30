@@ -134,7 +134,7 @@ main {
 }
 
 .logo {
-  font-size: 1.15rem;
+  font-size: 1.7rem;
   font-weight: 800;
   color: var(--text-primary);
   letter-spacing: -0.3px;
@@ -167,15 +167,31 @@ main {
   margin: 0;
 }
 
+.header-search {
+  position: relative;
+}
+
 .header-search input {
   width: 100%;
-  padding: 0.5rem 0.75rem;
+  padding: 0.5rem 0.75rem 0.5rem 2.2rem;
   border: 2px solid rgba(255,255,255,0.35);
   border-radius: 0;
   background: transparent;
   color: var(--text-primary);
-  font-size: 0.85rem;
+  font-size: 1.3rem;
   transition: border-color var(--transition-fast);
+}
+
+.header-search::before {
+  content: '🔍';
+  position: absolute;
+  left: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1rem;
+  opacity: 0.6;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .header-search input::placeholder {
