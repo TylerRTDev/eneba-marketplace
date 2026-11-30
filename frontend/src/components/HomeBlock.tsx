@@ -148,7 +148,7 @@ function CarouselCard({ product: p }: { product: Product }) {
               )}
             </div>
             <div className="modal-actions">
-              <button className="btn-primary" onClick={() => setAdded(0)}>Continue shopping</button>
+              <button className="btn-primary" onClick={() => { setAdded(0); setLimitReached(false); }}>Continue shopping</button>
               <a href="/cart" className="btn-outline" style={{ marginLeft: '0.5rem' }}>View cart</a>
             </div>
           </div>

@@ -722,7 +722,7 @@ main {
 }
 
 .product-card-body {
-  padding: 0.4rem 0.5rem 0.5rem;
+  padding: .65rem .75rem;
 }
 
 .product-card-title {
