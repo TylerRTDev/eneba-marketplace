@@ -2070,6 +2070,7 @@ main {
     flex: 1;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
   }
 
   .carousel-card-body .product-card-actions {
