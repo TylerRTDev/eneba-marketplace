@@ -9,18 +9,22 @@ interface HomeBlockProps {
 
 function BannerBlock({ slides }: { slides: BannerSlide[] }) {
   const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
   if (!slides.length) return null;
 
   useEffect(() => {
+    if (paused) return;
     const timer = setInterval(() => setCurrent((c) => (c + 1) % slides.length), 4000);
     return () => clearInterval(timer);
-  }, [slides.length]);
+  }, [slides.length, paused]);
 
   const slide = slides[current];
   if (!slide) return null;
 
   return (
-    <section className="homepage-banner">
+    <section className="homepage-banner"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}>
       <div className="hero-content">
         <h1>{slide.title}</h1>
         <a href={slide.link} className="btn-primary">View Product</a>
