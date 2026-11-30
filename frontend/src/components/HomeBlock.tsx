@@ -91,7 +91,16 @@ function CarouselCard({ product: p }: { product: Product }) {
         const inStock = prod.offers.filter(o => o.stock > 0);
         if (inStock.length === 0) { setOutOfStock(true); return; }
         const cheapest = inStock.reduce((a, b) => a.price < b.price ? a : b);
-        await addToCart(cheapest.id);
+        try {
+          await addToCart(cheapest.id);
+        } catch (e: any) {
+          if (e.message && e.message.includes('Maximum')) {
+            setLimitReached(true);
+            setAdding(false);
+            return;
+          }
+          throw e;
+        }
         try {
           const cart = await fetchCart();
           setAdded(cart.items.length);

@@ -1007,6 +1007,12 @@ main {
 .homepage-banner {
   margin-bottom: 0;
   position: relative;
+  min-height: 200px;
+}
+
+.hero-content h1 {
+  font-size: 1.5rem;
+  line-height: 1.25;
 }
 
 .hero-content {
@@ -1531,6 +1537,8 @@ main {
 .cart-item-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
   gap: var(--space-md);
   padding: var(--space-sm) var(--space-md);
   background: var(--bg-row);
@@ -1538,7 +1546,6 @@ main {
 }
 
 .cart-item-row-info {
-  flex: 1;
   min-width: 0;
 }
 

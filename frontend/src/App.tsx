@@ -122,6 +122,22 @@ function Header() {
         )}
       </header>
 
+      {/* Desktop category nav (hidden on mobile) */}
+      <div className="category-nav">
+        <div className="category-nav-inner">
+          <button className="category-nav-toggle" onClick={() => setDrawerOpen(!drawerOpen)}>
+            <MenuIcon size={18} /> Categories
+          </button>
+          <nav className="category-nav-links">
+            <a href="/store">Games</a>
+            <a href="/store?type=gift-cards">Gift Cards</a>
+            <a href="/store?type=dlc">DLC</a>
+            <a href="/store">Top Up</a>
+            <a href="/store">Subscriptions</a>
+          </nav>
+        </div>
+      </div>
+
       {/* Full-screen drawer on mobile, side drawer on desktop */}
       {drawerOpen && (
         <>
