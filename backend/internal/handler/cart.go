@@ -50,7 +50,7 @@ func (h *CartHandler) AddItem(w http.ResponseWriter, r *http.Request) {
 	item, err := h.cartStore.AddItem(userID, req.OfferID)
 	if err != nil {
 		msg := err.Error()
-		if strings.Contains(msg, "not found") || strings.Contains(msg, "out of stock") {
+		if strings.Contains(msg, "not found") || strings.Contains(msg, "out of stock") || strings.Contains(msg, "Maximum") {
 			respondError(w, msg, http.StatusBadRequest)
 			return
 		}
