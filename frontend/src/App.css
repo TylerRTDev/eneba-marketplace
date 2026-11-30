@@ -151,11 +151,7 @@ main {
   opacity: 0.85;
 }
 
-.logo::before {
-  content: '🎮';
-  font-size: 1.1rem;
-  margin-right: 0.1rem;
-}
+
 
 /* Header search — outlined box on transparent bg */
 .header-search {
@@ -182,14 +178,12 @@ main {
   transition: border-color var(--transition-fast);
 }
 
-.header-search::before {
-  content: '🔍';
+.header-search-icon {
   position: absolute;
   left: 0.6rem;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 1.3rem;
-  opacity: 0.6;
+  color: rgba(255,255,255,0.5);
   pointer-events: none;
   z-index: 1;
 }

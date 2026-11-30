@@ -7,6 +7,7 @@ import { SearchPage } from './pages/SearchPage';
 import { HomePage } from './pages/HomePage';
 import { CartPage } from './pages/CartPage';
 import { AccountPage } from './pages/AccountPage';
+import { SearchIcon, ShoppingCartIcon, UserIcon, Gamepad2Icon, MenuIcon } from 'lucide-react';
 import { CheckoutSuccessPage } from './pages/CheckoutSuccessPage';
 import './App.css';
 
@@ -28,9 +29,10 @@ function Header() {
     <>
       <header className="app-header">
         <div className="header-inner">
-          <a href="/" className="logo">Eneba</a>
+          <a href="/" className="logo"><Gamepad2Icon size={24} /> eneba</a>
 
           <div className="header-search">
+            <SearchIcon className="header-search-icon" size={20} />
             <form onSubmit={handleSearch}>
               <input
                 type="search"
@@ -46,7 +48,7 @@ function Header() {
             {user ? (
               <div className="header-icon-link" style={{ position: 'relative', cursor: 'pointer' }}
                 onClick={() => setUserMenuOpen(!userMenuOpen)} title="Account">
-                👤
+                <UserIcon size={24} />
                 {userMenuOpen && (
                   <div className="user-menu-dropdown">
                     <a href="/account" className="user-menu-item">Profile</a>
@@ -60,10 +62,10 @@ function Header() {
                 )}
               </div>
             ) : (
-              <a href="/auth" className="header-icon-link" title="Sign in">👤</a>
+              <a href="/auth" className="header-icon-link" title="Sign in"><UserIcon size={24} /></a>
             )}
             <a href="/cart" className="header-icon-link" title="Cart">
-              🛒<span className="cart-badge">0</span>
+              <ShoppingCartIcon size={24} /><span className="cart-badge">0</span>
             </a>
           </div>
         </div>
@@ -72,7 +74,7 @@ function Header() {
       <div className="category-nav">
         <div className="category-nav-inner">
           <button className="category-nav-toggle" onClick={() => setDrawerOpen(!drawerOpen)}>
-            ☰ Categories
+            <MenuIcon size={18} /> Categories
           </button>
           <nav className="category-nav-links">
             <a href="/store">Games</a>
