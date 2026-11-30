@@ -81,15 +81,15 @@ export function FilterSidebar({ options, filters, onFilterChange }: FilterSideba
 
       <div className="filter-section">
         <button className="filter-section-toggle">Price range</button>
-        <form onSubmit={applyPrice} style={{ display: 'flex', gap: '0.25rem', marginTop: '0.5rem' }}>
+        <form onSubmit={applyPrice} style={{ display: 'flex', gap: '0.2rem', marginTop: '0.5rem', flexWrap: 'wrap' }}>
           <input type="number" min="0" step="0.01" placeholder="Min" value={minPrice}
             onChange={(e) => setMinPrice(e.target.value)}
-            style={{ width: '70px', padding: '0.35rem 0.4rem', border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-primary)', fontSize: '0.82rem' }} />
-          <span style={{ color: 'var(--text-muted)', padding: '0 0.15rem' }}>—</span>
+            style={{ width: '55px', padding: '0.3rem 0.35rem', border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-primary)', fontSize: '0.78rem' }} />
+          <span style={{ color: 'var(--text-muted)', lineHeight: '24px' }}>—</span>
           <input type="number" min="0" step="0.01" placeholder="Max" value={maxPrice}
             onChange={(e) => setMaxPrice(e.target.value)}
-            style={{ width: '70px', padding: '0.35rem 0.4rem', border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-primary)', fontSize: '0.82rem' }} />
-          <button type="submit" className="btn-primary btn-small">Apply</button>
+            style={{ width: '55px', padding: '0.3rem 0.35rem', border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-primary)', fontSize: '0.78rem' }} />
+          <button type="submit" className="btn-primary btn-small" style={{ padding: '0.3rem 0.5rem', fontSize: '0.72rem' }}>Apply</button>
         </form>
       </div>
     </div>
