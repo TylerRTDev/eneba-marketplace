@@ -14,6 +14,7 @@ function Header() {
   const { user } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   const handleSearch = (e: React.FormEvent | React.KeyboardEvent) => {
     e.preventDefault();
@@ -43,9 +44,21 @@ function Header() {
 
           <div className="header-actions">
             {user ? (
-              <>
-                <a href="/auth" className="header-icon-link" title="Account">👤</a>
-              </>
+              <div className="header-icon-link" style={{ position: 'relative', cursor: 'pointer' }}
+                onClick={() => setUserMenuOpen(!userMenuOpen)} title="Account">
+                👤
+                {userMenuOpen && (
+                  <div className="user-menu-dropdown">
+                    <a href="/account" className="user-menu-item">Profile</a>
+                    <a href="/account/orders" className="user-menu-item">Orders</a>
+                    <a href="/account/settings" className="user-menu-item">Settings</a>
+                    <button className="user-menu-item" onClick={() => {
+                      sessionStorage.removeItem('auth');
+                      window.location.href = '/';
+                    }}>Sign Out</button>
+                  </div>
+                )}
+              </div>
             ) : (
               <a href="/auth" className="header-icon-link" title="Sign in">👤</a>
             )}
