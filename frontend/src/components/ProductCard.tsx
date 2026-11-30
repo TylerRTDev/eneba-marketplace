@@ -16,15 +16,18 @@ export function ProductCard({ product, bordered }: ProductCardProps) {
   const link = `/products/${product.slug}`;
   const placeholder = placeholderSVG(product.category_id);
 
+  const handleImgError = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const target = e.currentTarget;
+    target.style.display = 'none';
+    target.parentElement!.innerHTML = '<div class="product-card-placeholder">' + placeholder + '</div>';
+  };
+
   return (
     <a href={link} className={`product-card ${bordered ? 'product-card-bordered' : ''}`}>
 
       <div className="product-card-image">
-        {product.image_url ? (
-          <img src={product.image_url} alt={product.name} loading="lazy" />
-        ) : (
-          <div className="product-card-placeholder">{placeholder}</div>
-        )}
+        <img src={product.image_url || undefined} alt={product.name} loading="lazy"
+          onError={handleImgError} />
       </div>
 
       <div className="product-card-platform">
