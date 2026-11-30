@@ -1500,11 +1500,30 @@ main {
 .product-detail-image {
   width: 260px;
   margin-bottom: var(--space-md);
+  position: relative;
 }
 
 .product-detail-image img {
   width: 100%;
   display: block;
+}
+
+.product-detail-placeholder {
+  width: 100%;
+  height: 180px;
+  background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-card) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.product-detail-placeholder::after {
+  content: 'no image';
+  opacity: 0.5;
 }
 
 .product-detail-title {
