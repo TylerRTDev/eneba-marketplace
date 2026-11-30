@@ -12,7 +12,6 @@ import './App.css';
 
 function Header() {
   const { user, logout } = useAuth();
-  const [_sm, _setSm] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -45,12 +44,14 @@ function Header() {
           <div className="header-actions">
             {user ? (
               <>
-                <a href="/account">Account</a>
-                <button onClick={logout} className="btn-link" style={{ color: 'var(--text-secondary)' }}>Sign Out</button>
+                <a href="/auth" className="header-icon-link" title="Account">👤</a>
               </>
             ) : (
-              <a href="/auth">Log in | Register</a>
+              <a href="/auth" className="header-icon-link" title="Sign in">👤</a>
             )}
+            <a href="/cart" className="header-icon-link" title="Cart">
+              🛒<span className="cart-badge">0</span>
+            </a>
           </div>
         </div>
       </header>
