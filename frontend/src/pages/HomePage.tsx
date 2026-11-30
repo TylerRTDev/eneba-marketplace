@@ -48,7 +48,7 @@ export function HomePage() {
   return (
     <>
       {blocks.map((block, i) => (
-        <HomeBlock key={i} block={block} index={i} />
+        <HomeBlock key={i} block={block} />
       ))}
     </>
   );

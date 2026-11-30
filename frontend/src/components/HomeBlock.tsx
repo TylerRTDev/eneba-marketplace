@@ -1,14 +1,22 @@
+import { useState, useEffect, useRef, type ReactNode } from 'react';
 import type { HomepageBlock } from '../api/homepage';
 import type { BannerSlide } from '../api/homepage';
 import type { Product } from '../api/client';
 
 interface HomeBlockProps {
   block: HomepageBlock;
-  index: number;
 }
 
 function BannerBlock({ slides }: { slides: BannerSlide[] }) {
-  const slide = slides[0];
+  const [current, setCurrent] = useState(0);
+  if (!slides.length) return null;
+
+  useEffect(() => {
+    const timer = setInterval(() => setCurrent((c) => (c + 1) % slides.length), 4000);
+    return () => clearInterval(timer);
+  }, [slides.length]);
+
+  const slide = slides[current];
   if (!slide) return null;
 
   return (
@@ -17,35 +25,47 @@ function BannerBlock({ slides }: { slides: BannerSlide[] }) {
         <h1>{slide.title}</h1>
         <a href={slide.link} className="btn-primary">View Product</a>
       </div>
+      <div className="banner-dots">
+        {slides.map((_, i) => (
+          <button key={i} className={`banner-dot ${i === current ? 'active' : ''}`}
+            onClick={() => setCurrent(i)} />
+        ))}
+      </div>
     </section>
   );
 }
 
 function ProductListBlock({ title, products }: { title: string; products: Product[] }) {
   if (!products.length) return null;
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const scroll = (dir: number) => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollBy({ left: dir * 340, behavior: 'smooth' });
+    }
+  };
 
   return (
     <section className="homepage-row">
       <div className="section-header">
         <h2>{title}</h2>
-        <a href="/store" className="btn-link">Show all →</a>
+        <div className="carousel-nav">
+          <button className="carousel-arrow" onClick={() => scroll(-1)}>‹</button>
+          <button className="carousel-arrow" onClick={() => scroll(1)}>›</button>
+          <a href="/store" className="btn-link">Show all →</a>
+        </div>
       </div>
-      <div className="homepage-carousel">
+      <div className="carousel-track" ref={scrollRef}>
         {products.map((p) => (
-          <a key={p.id} href={`/products/${p.slug}`} className="product-card product-card-bordered">
-            <div className="product-card-image">
+          <a key={p.id} href={`/products/${p.slug}`} className="carousel-card">
+            <div className="carousel-card-img">
               <img src={p.image_url} alt={p.name} loading="lazy"
                 onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
             </div>
-            <div className="product-card-platform">
-              <span>Steam</span>
-            </div>
-            <div className="product-card-body">
-              <div className="product-card-title">{p.name}</div>
-              <div>
-                <span className="product-card-region">Global</span>
-              </div>
-              <div className="product-card-price-row">
+            <div className="carousel-card-body">
+              <div className="carousel-card-title">{p.name}</div>
+              <span className="product-card-region">Global</span>
+              <div className="carousel-card-price-row">
                 <span className="product-card-from">From</span>
                 <span className="product-card-price">€9.99</span>
               </div>
@@ -63,14 +83,11 @@ function SkeletonBlock() {
       <div className="section-header">
         <div className="skeleton" style={{ width: '200px', height: '1.2rem' }} />
       </div>
-      <div className="homepage-carousel">
+      <div className="carousel-track">
         {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="product-card product-card-skeleton">
-            <div className="product-card-image skeleton" />
-            <div className="product-card-platform skeleton" />
-            <div className="product-card-body">
-              <div className="skeleton" style={{ height: '0.8rem', width: '80%' }} />
-            </div>
+          <div key={i} className="carousel-card">
+            <div className="skeleton" style={{ height: '140px', width: '220px' }} />
+            <div className="skeleton" style={{ height: '0.8rem', width: '80%', marginTop: '0.5rem' }} />
           </div>
         ))}
       </div>
