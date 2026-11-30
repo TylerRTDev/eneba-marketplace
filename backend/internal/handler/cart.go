@@ -98,13 +98,83 @@ func (h *CartHandler) GetCart(w http.ResponseWriter, r *http.Request) {
 	// Calculate total
 	var total float64
 	for _, item := range items {
-		total += item.Price
+		total += item.Price * float64(item.Quantity)
 	}
 
 	respondJSON(w, http.StatusOK, map[string]interface{}{
 		"items": items,
 		"total": total,
 	})
+}
+
+func (h *CartHandler) IncrementItem(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.GetUserID(r)
+	if !ok {
+		respondError(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	itemID, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		respondError(w, "invalid item id", http.StatusBadRequest)
+		return
+	}
+
+	// Re-add to trigger increment logic
+	// Get the offer_id from the cart item first
+	cartItems, err := h.cartStore.GetCart(userID)
+	if err != nil {
+		respondError(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+
+	var offerID int64
+	for _, ci := range cartItems {
+		if ci.ID == itemID {
+			offerID = ci.OfferID
+			break
+		}
+	}
+	if offerID == 0 {
+		respondError(w, "item not found", http.StatusNotFound)
+		return
+	}
+
+	// Check limit
+	qty, _ := h.cartStore.GetItemQuantity(userID, offerID)
+	if qty >= 5 {
+		respondError(w, "Maximum 5 items per product", http.StatusBadRequest)
+		return
+	}
+
+	_, err = h.cartStore.AddItem(userID, offerID)
+	if err != nil {
+		respondError(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *CartHandler) DecrementItem(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.GetUserID(r)
+	if !ok {
+		respondError(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	itemID, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		respondError(w, "invalid item id", http.StatusBadRequest)
+		return
+	}
+
+	if err := h.cartStore.DecrementItem(userID, itemID); err != nil {
+		respondError(w, err.Error(), http.StatusNotFound)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
 }
 
 // ── Stripe Checkout ──

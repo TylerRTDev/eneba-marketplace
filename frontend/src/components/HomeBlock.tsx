@@ -127,13 +127,15 @@ function CarouselCard({ product: p }: { product: Product }) {
           </div>
         </div>
       </a>
-      {added > 0 && (
-        <div className="modal-overlay" onClick={() => setAdded(0)}>
+      {(added > 0 || limitReached) && (
+        <div className="modal-overlay" onClick={() => { setAdded(0); setLimitReached(false); }}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-check">✓</div>
-            <div className="modal-title">Added to cart</div>
+            <div className="modal-title">{limitReached ? 'Limit reached' : 'Added to cart'}</div>
             <div className="modal-subtitle">
-              You have <strong className="cart-count-emphasis">{added}</strong> item{added !== 1 ? 's' : ''} in your cart
+              {limitReached ? 'You can only add up to 5 of each item' : (
+                <>You have <strong className="cart-count-emphasis">{added}</strong> item{added !== 1 ? 's' : ''} in your cart</>
+              )}
             </div>
             <div className="modal-actions">
               <button className="btn-primary" onClick={() => setAdded(0)}>Continue shopping</button>

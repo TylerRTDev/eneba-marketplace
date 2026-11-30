@@ -8,15 +8,8 @@ export function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
 
   if (user) {
-    return (
-      <div className="auth-page">
-        <div className="auth-form">
-          <h2>Welcome, {user.email}</h2>
-          <p>You are signed in.</p>
-          <button onClick={logout} className="btn-primary">Sign Out</button>
-        </div>
-      </div>
-    );
+    window.location.href = '/';
+    return null;
   }
 
   return (

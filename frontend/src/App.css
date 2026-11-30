@@ -1015,6 +1015,7 @@ main {
   align-items: center;
   text-align: center;
   padding: 6.6rem 2rem;
+  min-height: 180px;
 }
 
 .banner-dots {
@@ -1553,6 +1554,41 @@ main {
 
 .cart-item-row-price {
   font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.cart-qty-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.cart-qty-btn {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cart-qty-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.cart-qty-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.cart-qty-value {
+  min-width: 20px;
+  text-align: center;
+  font-weight: 600;
   font-size: 0.9rem;
 }
 

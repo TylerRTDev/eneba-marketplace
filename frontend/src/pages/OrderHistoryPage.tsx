@@ -22,7 +22,7 @@ function OrderList() {
       return;
     }
     fetchOrders()
-      .then(setOrders)
+      .then((all) => setOrders(all.slice(0, 7)))
       .catch(() => {})
       .finally(() => setLoading(false));
   }, [user]);

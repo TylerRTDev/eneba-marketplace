@@ -66,6 +66,8 @@ func main() {
 	// Cart & Checkout (protected)
 	mux.Handle("POST /api/cart/add", middleware.JWTAuth(http.HandlerFunc(cartHandler.AddItem)))
 	mux.Handle("DELETE /api/cart/items/{id}", middleware.JWTAuth(http.HandlerFunc(cartHandler.RemoveItem)))
+	mux.Handle("POST /api/cart/items/{id}/increment", middleware.JWTAuth(http.HandlerFunc(cartHandler.IncrementItem)))
+	mux.Handle("POST /api/cart/items/{id}/decrement", middleware.JWTAuth(http.HandlerFunc(cartHandler.DecrementItem)))
 	mux.Handle("GET /api/cart", middleware.JWTAuth(http.HandlerFunc(cartHandler.GetCart)))
 	mux.Handle("POST /api/checkout", middleware.JWTAuth(http.HandlerFunc(cartHandler.Checkout)))
 	mux.Handle("GET /api/orders", middleware.JWTAuth(http.HandlerFunc(cartHandler.ListOrders)))

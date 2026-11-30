@@ -77,6 +77,14 @@ export async function removeCartItem(itemId: number): Promise<void> {
   if (!res.ok) throw new Error('Failed to remove item');
 }
 
+export async function cartIncrement(itemId: number): Promise<void> {
+  await authFetch('/api/cart/items/' + itemId + '/increment', { method: 'POST' });
+}
+
+export async function cartDecrement(itemId: number): Promise<void> {
+  await authFetch('/api/cart/items/' + itemId + '/decrement', { method: 'POST' });
+}
+
 export interface CheckoutSession {
   session_id: string;
   url: string;

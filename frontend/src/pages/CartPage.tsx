@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { fetchCart, removeCartItem, createCheckoutSession, type CartItem } from '../api/checkout';
+import { fetchCart, removeCartItem, createCheckoutSession, type CartItem, cartIncrement, cartDecrement } from '../api/checkout';
 
 export function CartPage() {
   const { user } = useAuth();
@@ -87,9 +87,19 @@ export function CartPage() {
                     <div className="cart-item-row-name">{item.product_name}</div>
                     <div className="cart-item-row-detail">
                       {item.seller_name} · {item.platform} · {item.region}
+                      {item.quantity > 0 && <span> · Qty: {item.quantity}</span>}
                     </div>
                   </div>
-                  <div className="cart-item-row-price">£{item.price.toFixed(2)}</div>
+                  <div className="cart-qty-controls">
+                    <button className="cart-qty-btn" onClick={async () => {
+                      await cartDecrement(item.id); loadCart();
+                    }} disabled={item.quantity <= 1}>−</button>
+                    <span className="cart-qty-value">{item.quantity}</span>
+                    <button className="cart-qty-btn" onClick={async () => {
+                      await cartIncrement(item.id); loadCart();
+                    }} disabled={item.quantity >= 5}>+</button>
+                  </div>
+                  <div className="cart-item-row-price">£{(item.price * item.quantity).toFixed(2)}</div>
                   <button className="cart-item-row-remove" onClick={() => handleRemove(item.id)}>
                     ✕
                   </button>
@@ -106,8 +116,8 @@ export function CartPage() {
           <div className="cart-summary-rows">
             {items.map((item) => (
               <div key={item.id} className="cart-summary-row">
-                <span className="cart-summary-label">{item.product_name}</span>
-                <span className="cart-summary-value">£{item.price.toFixed(2)}</span>
+                <span className="cart-summary-label">{item.product_name} × {item.quantity}</span>
+                <span className="cart-summary-value">£{(item.price * item.quantity).toFixed(2)}</span>
               </div>
             ))}
           </div>
