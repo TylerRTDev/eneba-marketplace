@@ -592,11 +592,20 @@ main {
 .product-card-image {
   height: 288px;
   overflow: hidden;
-  background: var(--bg-card);
+  background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-card) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
+}
+
+.product-card-image:empty::after {
+  content: 'no image';
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  opacity: 0.5;
 }
 
 .product-card-image img {
