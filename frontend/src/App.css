@@ -188,7 +188,7 @@ main {
   left: 0.6rem;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 1rem;
+  font-size: 1.3rem;
   opacity: 0.6;
   pointer-events: none;
   z-index: 1;
