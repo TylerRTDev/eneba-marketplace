@@ -11,7 +11,7 @@ import { CheckoutSuccessPage } from './pages/CheckoutSuccessPage';
 import './App.css';
 
 function Header() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
