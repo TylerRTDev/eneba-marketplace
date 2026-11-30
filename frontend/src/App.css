@@ -590,7 +590,7 @@ main {
 }
 
 .product-card-image {
-  height: 120px;
+  height: 186px;
   overflow: hidden;
   background: var(--bg-card);
   display: flex;
@@ -943,7 +943,7 @@ main {
 }
 
 .carousel-card-img {
-  height: 140px;
+  height: 217px;
   overflow: hidden;
   background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-card) 100%);
   display: flex;
