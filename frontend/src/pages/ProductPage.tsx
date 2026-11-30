@@ -76,8 +76,9 @@ export function ProductPage() {
         {/* Left: cover image + details */}
         <div className="product-detail-left">
           <div className="product-detail-image">
-            <img src={product.image_url} alt={product.name}
-              onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+            {product.image_url && !product.image_url.includes('cdn.eneba') && !product.image_url.includes('placeholder') ? (
+              <img src={product.image_url} alt={product.name} />
+            ) : null}
             <div className="product-detail-placeholder" />
           </div>
 

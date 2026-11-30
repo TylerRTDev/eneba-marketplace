@@ -59,8 +59,9 @@ function ProductListBlock({ title, products }: { title: string; products: Produc
         {products.map((p) => (
           <a key={p.id} href={`/products/${p.slug}`} className="carousel-card">
             <div className="carousel-card-img">
-              <img src={p.image_url} alt={p.name} loading="lazy"
-                onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+              {p.image_url && !p.image_url.includes('cdn.eneba') && !p.image_url.includes('placeholder') ? (
+                <img src={p.image_url} alt={p.name} loading="lazy" />
+              ) : null}
             </div>
             <div className="carousel-card-body">
               <div className="carousel-card-title">{p.name}</div>
