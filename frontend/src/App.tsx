@@ -79,6 +79,9 @@ function Header() {
               <SearchIcon size={24} />
             </button>
 
+            <a href="/cart" className="header-icon-link" title="Cart">
+              <ShoppingCartIcon size={24} /><span className="cart-badge">{cartCount}</span>
+            </a>
             {user ? (
               <div className="header-icon-link" style={{ position: 'relative', cursor: 'pointer' }}
                 onClick={() => setUserMenuOpen(!userMenuOpen)} title="Account">
@@ -98,9 +101,6 @@ function Header() {
             ) : (
               <a href="/auth" className="header-icon-link" title="Sign in"><UserIcon size={24} /></a>
             )}
-            <a href="/cart" className="header-icon-link" title="Cart">
-              <ShoppingCartIcon size={24} /><span className="cart-badge">{cartCount}</span>
-            </a>
           </div>
         </div>
 

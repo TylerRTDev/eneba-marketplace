@@ -43,6 +43,8 @@ function BannerBlock({ slides }: { slides: BannerSlide[] }) {
 }
 
 function ProductListBlock({ title, products }: { title: string; products: Product[] }) {
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+  const visible = isMobile ? products.slice(0, 5) : products;
   if (!products.length) return null;
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -63,7 +65,7 @@ function ProductListBlock({ title, products }: { title: string; products: Produc
         </div>
       </div>
       <div className="carousel-track" ref={scrollRef}>
-        {products.map((p) => (
+        {visible.map((p) => (
           <CarouselCard key={p.id} product={p} />
         ))}
       </div>
