@@ -286,7 +286,7 @@ main {
   border: none;
   color: var(--accent);
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 1.1rem;
   cursor: pointer;
   padding: 0 var(--space-md);
   height: 50px;
@@ -310,7 +310,7 @@ main {
 
 .category-nav-links a {
   color: var(--text-secondary);
-  font-size: 0.82rem;
+  font-size: 1.05rem;
   padding: 0 0.75rem;
   height: 50px;
   display: flex;
@@ -1786,7 +1786,7 @@ main {
   }
 
   .category-nav-links a {
-    font-size: 0.7rem;
+    font-size: 0.9rem;
     padding: 0 0.35rem;
   }
 
