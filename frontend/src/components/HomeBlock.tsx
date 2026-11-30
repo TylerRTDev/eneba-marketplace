@@ -101,46 +101,48 @@ function CarouselCard({ product: p }: { product: Product }) {
   };
 
   return (
-    <a href={`/products/${p.slug}`} className="carousel-card">
-      <div className="carousel-card-img">
-        {p.image_url && !p.image_url.includes('cdn.eneba') && !p.image_url.includes('placeholder') ? (
-          <img src={p.image_url} alt={p.name} loading="lazy" />
-        ) : null}
-      </div>
-      <div className="carousel-card-body">
-        <div className="carousel-card-title">{p.name}</div>
-        <span className="product-card-region">Global</span>
-        <div className="carousel-card-price-row">
-          <span className="product-card-from">From</span>
-          <span className="product-card-price">€9.99</span>
+    <>
+      <a href={`/products/${p.slug}`} className="carousel-card">
+        <div className="carousel-card-img">
+          {p.image_url && !p.image_url.includes('cdn.eneba') && !p.image_url.includes('placeholder') ? (
+            <img src={p.image_url} alt={p.name} loading="lazy" />
+          ) : null}
         </div>
-        <div className="product-card-actions">
-          <button className="btn-primary btn-small" onClick={handleAddToCart}
-            disabled={adding || outOfStock || added > 0}>
-            {outOfStock ? 'Out of stock' : adding ? 'Adding...' : added > 0 ? '✓ Added' : 'Add to cart'}
-          </button>
-          {added > 0 && (
-            <div className="modal-overlay" onClick={() => setAdded(0)}>
-              <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-                <div className="modal-check">✓</div>
-                <div className="modal-title">Added to cart</div>
-                <div className="modal-subtitle">
-                  You have <strong className="cart-count-emphasis">{added}</strong> item{added !== 1 ? 's' : ''} in your cart
-                </div>
-                <div className="modal-actions">
-                  <button className="btn-primary" onClick={() => setAdded(0)}>Continue shopping</button>
-                  <a href="/cart" className="btn-outline" style={{ marginLeft: '0.5rem' }}>View cart</a>
-                </div>
-              </div>
+        <div className="carousel-card-body">
+          <div className="carousel-card-title">{p.name}</div>
+          <span className="product-card-region">Global</span>
+          <div className="carousel-card-price-row">
+            <span className="product-card-from">From</span>
+            <span className="product-card-price">€9.99</span>
+          </div>
+          <div className="product-card-actions">
+            <button className="btn-primary btn-small" onClick={handleAddToCart}
+              disabled={adding || outOfStock || added > 0}>
+              {outOfStock ? 'Out of stock' : adding ? 'Adding...' : added > 0 ? '✓ Added' : 'Add to cart'}
+            </button>
+            <a href={`/products/${p.slug}`} className="btn-outline btn-small card-view-offers"
+              onClick={(e) => e.stopPropagation()}>
+              View offers
+            </a>
+          </div>
+        </div>
+      </a>
+      {added > 0 && (
+        <div className="modal-overlay" onClick={() => setAdded(0)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-check">✓</div>
+            <div className="modal-title">Added to cart</div>
+            <div className="modal-subtitle">
+              You have <strong className="cart-count-emphasis">{added}</strong> item{added !== 1 ? 's' : ''} in your cart
             </div>
-          )
-          <a href={`/products/${p.slug}`} className="btn-outline btn-small card-view-offers"
-            onClick={(e) => e.stopPropagation()}>
-            View offers
-          </a>
+            <div className="modal-actions">
+              <button className="btn-primary" onClick={() => setAdded(0)}>Continue shopping</button>
+              <a href="/cart" className="btn-outline" style={{ marginLeft: '0.5rem' }}>View cart</a>
+            </div>
+          </div>
         </div>
-      </div>
-    </a>
+      )}
+    </>
   );
 }
 
