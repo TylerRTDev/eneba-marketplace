@@ -188,11 +188,7 @@ function Footer() {
     <footer className="app-footer">
       <div className="footer-inner">
         <span>© 2027 Eneba Marketplace</span>
-        <nav className="footer-links">
-          <a href="/store">Store</a>
-          <a href="/cart">Cart</a>
-          <a href="/auth">Sign In</a>
-        </nav>
+
       </div>
     </footer>
   );
