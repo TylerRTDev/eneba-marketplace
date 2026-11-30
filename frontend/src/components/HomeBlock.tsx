@@ -74,6 +74,12 @@ function ProductListBlock({ title, products }: { title: string; products: Produc
                 <span className="product-card-from">From</span>
                 <span className="product-card-price">€9.99</span>
               </div>
+              <div className="product-card-actions">
+                <a href={`/products/${p.slug}`} className="btn-primary btn-small"
+                  onClick={(e) => e.stopPropagation()}>
+                  Buy now
+                </a>
+              </div>
             </div>
           </a>
         ))}
