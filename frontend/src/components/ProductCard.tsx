@@ -13,6 +13,7 @@ export function ProductCard({ product, bordered }: ProductCardProps) {
   const { user } = useAuth();
   const [adding, setAdding] = useState(false);
   const [outOfStock, setOutOfStock] = useState(false);
+  const [added, setAdded] = useState(false);
   const link = `/products/${product.slug}`;
 
   const isFakeUrl = (url: string) => url.includes('cdn.eneba') || url.includes('placeholder');
@@ -29,7 +30,7 @@ export function ProductCard({ product, bordered }: ProductCardProps) {
         if (inStock.length === 0) { setOutOfStock(true); return; }
         const cheapest = inStock.reduce((a, b) => a.price < b.price ? a : b);
         await addToCart(cheapest.id);
-        window.location.href = '/cart';
+        setAdded(true);
       } else { setOutOfStock(true); }
     } catch {}
     setAdding(false);
@@ -61,10 +62,14 @@ export function ProductCard({ product, bordered }: ProductCardProps) {
           <span className="product-card-stock">In Stock</span>
         </div>
         <div className="product-card-actions">
-          <button className="btn-primary btn-small" onClick={handleAddToCart}
-            disabled={adding || outOfStock}>
-            {outOfStock ? 'Out of stock' : adding ? 'Adding...' : 'Add to cart'}
-          </button>
+          {added ? (
+            <span className="added-label">✓ Added</span>
+          ) : (
+            <button className="btn-primary btn-small" onClick={handleAddToCart}
+              disabled={adding || outOfStock}>
+              {outOfStock ? 'Out of stock' : adding ? 'Adding...' : 'Add to cart'}
+            </button>
+          )}
           <a href={link} className="btn-outline btn-small card-view-offers"
             onClick={(e) => e.stopPropagation()}>
             View offers
