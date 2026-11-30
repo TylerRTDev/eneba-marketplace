@@ -7,7 +7,7 @@ import { SearchPage } from './pages/SearchPage';
 import { HomePage } from './pages/HomePage';
 import { CartPage } from './pages/CartPage';
 import { AccountPage } from './pages/AccountPage';
-import { SearchIcon, ShoppingCartIcon, UserIcon, Gamepad2Icon, MenuIcon } from 'lucide-react';
+import { SearchIcon, ShoppingCartIcon, UserIcon, UserCircleIcon, Gamepad2Icon, MenuIcon } from 'lucide-react';
 import { CheckoutSuccessPage } from './pages/CheckoutSuccessPage';
 import './App.css';
 
@@ -48,7 +48,7 @@ function Header() {
             {user ? (
               <div className="header-icon-link" style={{ position: 'relative', cursor: 'pointer' }}
                 onClick={() => setUserMenuOpen(!userMenuOpen)} title="Account">
-                <UserIcon size={24} />
+                <UserCircleIcon size={24} />
                 {userMenuOpen && (
                   <div className="user-menu-dropdown">
                     <a href="/account" className="user-menu-item">Profile</a>
