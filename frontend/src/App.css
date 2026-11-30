@@ -208,11 +208,12 @@ main {
   font-size: 1.2rem;
   text-decoration: none;
   padding: 0.25rem 0.3rem;
-  transition: opacity var(--transition-fast);
+  transition: none;
 }
 
-.header-icon-link:hover {
+.header-icon-link:hover > svg {
   opacity: 0.8;
+  transition: opacity var(--transition-fast);
 }
 
 .cart-badge {
@@ -240,7 +241,7 @@ main {
   z-index: 50;
   padding: var(--space-xs) 0;
   margin-top: 0.15rem;
-  opacity: 1 !important;
+  opacity: 1;
 }
 
 .user-menu-item {
