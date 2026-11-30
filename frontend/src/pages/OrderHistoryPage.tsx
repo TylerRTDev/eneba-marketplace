@@ -72,6 +72,7 @@ function OrderCard({ order }: { order: Order }) {
   const [expanded, setExpanded] = useState(false);
   const [items, setItems] = useState<OrderItem[]>([]);
   const [loadingItems, setLoadingItems] = useState(false);
+  const [copiedId, setCopiedId] = useState<number | null>(null);
 
   const toggleExpand = async () => {
     if (expanded) {
@@ -94,8 +95,10 @@ function OrderCard({ order }: { order: Order }) {
     }
   };
 
-  const copyKey = (key: string) => {
+  const copyKey = (id: number, key: string) => {
     navigator.clipboard.writeText(key);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
   };
 
   return (
@@ -134,9 +137,9 @@ function OrderCard({ order }: { order: Order }) {
                       <code className="order-key">{item.digital_key}</code>
                       <button
                         className="btn-link btn-small"
-                        onClick={() => copyKey(item.digital_key)}
+                        onClick={() => copyKey(item.id, item.digital_key)}
                       >
-                        Copy
+                        {copiedId === item.id ? 'Copied!' : 'Copy'}
                       </button>
                     </td>
                   </tr>
