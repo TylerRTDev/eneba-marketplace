@@ -2074,7 +2074,13 @@ main {
   }
 
   .carousel-card-body .product-card-actions {
+    width: 100%;
     margin-top: auto;
+  }
+
+  .carousel-card-body .btn-primary,
+  .carousel-card-body .card-view-offers {
+    width: 100%;
   }
 
   /* Hide carousel arrows on mobile */
