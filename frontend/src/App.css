@@ -716,7 +716,7 @@ main {
 .product-card-platform {
   height: 20px;
   background: var(--bg-card);
-  font-size: 0.7rem;
+  font-size: 0.84rem;
   color: var(--text-muted);
   display: flex;
   align-items: center;
@@ -728,7 +728,7 @@ main {
 }
 
 .product-card-title {
-  font-size: 0.82rem;
+  font-size: 0.98rem;
   margin: 0 0 0.15rem 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -741,7 +741,7 @@ main {
 
 .product-card-region {
   display: inline-block;
-  font-size: 0.65rem;
+  font-size: 0.78rem;
   font-weight: 700;
   padding: 0.1rem 0.3rem;
   text-transform: uppercase;
@@ -764,11 +764,11 @@ main {
 
 .product-card-from {
   color: var(--text-muted);
-  font-size: 0.65rem;
+  font-size: 0.78rem;
 }
 
 .product-card-price {
-  font-size: 0.95rem;
+  font-size: 1.14rem;
   font-weight: 800;
   color: var(--text-primary);
 }
@@ -792,7 +792,7 @@ main {
 }
 
 .product-card-stock {
-  font-size: 0.65rem;
+  font-size: 0.78rem;
   color: var(--region-ok);
   font-weight: 600;
   margin-left: auto;
@@ -1106,7 +1106,7 @@ main {
 }
 
 .carousel-card-title {
-  font-size: 0.85rem;
+  font-size: 1.02rem;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;

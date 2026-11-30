@@ -64,7 +64,7 @@ export function CartPage() {
       <div className="cart-layout">
         {/* Left: My cart */}
         <div className="cart-items-panel">
-          <h1 className="cart-heading">My cart</h1>
+          <h1 className="cart-heading">Cart</h1>
 
           {error && <div style={{ color: 'var(--error)', marginBottom: '0.5rem' }}>{error}</div>}
 
