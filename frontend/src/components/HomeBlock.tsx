@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { addToCart } from '../api/checkout';
+import { addToCart, fetchCart } from '../api/checkout';
 import { api } from '../api/client';
 import type { HomepageBlock } from '../api/homepage';
 import type { BannerSlide } from '../api/homepage';
@@ -77,7 +77,7 @@ function CarouselCard({ product: p }: { product: Product }) {
   const { user } = useAuth();
   const [adding, setAdding] = useState(false);
   const [outOfStock, setOutOfStock] = useState(false);
-  const [added, setAdded] = useState(false);
+  const [added, setAdded] = useState(0);
 
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -91,7 +91,10 @@ function CarouselCard({ product: p }: { product: Product }) {
         if (inStock.length === 0) { setOutOfStock(true); return; }
         const cheapest = inStock.reduce((a, b) => a.price < b.price ? a : b);
         await addToCart(cheapest.id);
-        setAdded(true);
+        try {
+          const cart = await fetchCart();
+          setAdded(cart.items.length);
+        } catch { setAdded(1); }
       } else { setOutOfStock(true); }
     } catch {}
     setAdding(false);
@@ -112,14 +115,25 @@ function CarouselCard({ product: p }: { product: Product }) {
           <span className="product-card-price">€9.99</span>
         </div>
         <div className="product-card-actions">
-          {added ? (
-            <span className="added-label">✓ Added</span>
-          ) : (
-            <button className="btn-primary btn-small" onClick={handleAddToCart}
-              disabled={adding || outOfStock}>
-              {outOfStock ? 'Out of stock' : adding ? 'Adding...' : 'Add to cart'}
-            </button>
-          )}
+          <button className="btn-primary btn-small" onClick={handleAddToCart}
+            disabled={adding || outOfStock || added > 0}>
+            {outOfStock ? 'Out of stock' : adding ? 'Adding...' : added > 0 ? '✓ Added' : 'Add to cart'}
+          </button>
+          {added > 0 && (
+            <div className="modal-overlay" onClick={() => setAdded(0)}>
+              <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+                <div className="modal-check">✓</div>
+                <div className="modal-title">Added to cart</div>
+                <div className="modal-subtitle">
+                  You have <strong className="cart-count-emphasis">{added}</strong> item{added !== 1 ? 's' : ''} in your cart
+                </div>
+                <div className="modal-actions">
+                  <button className="btn-primary" onClick={() => setAdded(0)}>Continue shopping</button>
+                  <a href="/cart" className="btn-outline" style={{ marginLeft: '0.5rem' }}>View cart</a>
+                </div>
+              </div>
+            </div>
+          )
           <a href={`/products/${p.slug}`} className="btn-outline btn-small card-view-offers"
             onClick={(e) => e.stopPropagation()}>
             View offers

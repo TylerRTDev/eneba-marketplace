@@ -827,6 +827,12 @@ main {
   color: var(--region-ok);
 }
 
+.cart-count-emphasis {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
 .product-card-placeholder svg {
   width: 100%;
   height: 100%;
@@ -1865,11 +1871,16 @@ main {
 .order-key-product {
   font-weight: 600;
   flex: 1;
+  margin-bottom: 0.3rem;
+}
+
+.order-key-row {
+  flex-wrap: wrap;
 }
 
 .order-key-value {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.5rem;
 }
 
