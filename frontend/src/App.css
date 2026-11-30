@@ -2184,7 +2184,6 @@ main {
 
   .carousel-card-body .product-card-actions {
     width: 100%;
-    margin-top: auto;
   }
 
   .carousel-card-body .btn-primary,
@@ -2263,10 +2262,6 @@ main {
 
   .carousel-card {
     flex: 0 0 120px;
-  }
-
-  .carousel-card-img {
-    height: 160px;
   }
 
   .account-page-layout {
