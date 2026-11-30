@@ -35,12 +35,19 @@ func (s *CartStore) AddItem(userID, offerID int64) (*CartItem, error) {
 		return nil, fmt.Errorf("offer out of stock")
 	}
 
+	// Check current quantity before attempting to increment
+	var curQty int
+	s.db.QueryRow(`SELECT quantity FROM cart_items WHERE user_id = $1 AND offer_id = $2`, userID, offerID).Scan(&curQty)
+	if curQty >= 5 {
+		return nil, fmt.Errorf("Maximum 5 items per product")
+	}
+
 	var itemID int64
 	err = s.db.QueryRow(`
 		INSERT INTO cart_items (user_id, offer_id, quantity)
 		VALUES ($1, $2, 1)
 		ON CONFLICT (user_id, offer_id) DO UPDATE SET quantity =
-		  LEAST(cart_items.quantity + 1, 5)
+		  cart_items.quantity + 1
 		RETURNING id
 	`, userID, offerID).Scan(&itemID)
 	if err != nil {

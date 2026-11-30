@@ -1998,6 +1998,10 @@ main {
     color: var(--accent);
   }
 
+  .category-nav {
+    display: none;
+  }
+
   .mobile-menu-hamburger {
     display: inline-flex;
   }
