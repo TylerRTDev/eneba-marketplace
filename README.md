@@ -6,6 +6,8 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16+-4169E1)
 
 > A digital game key marketplace web application in the style of eneba.com.
+> 
+> **Live:** [eneba-marketplace-production.onrender.com](https://eneba-marketplace-production.onrender.com) · **Testing:** [eneba-marketplace-testing.onrender.com](https://eneba-marketplace-testing.onrender.com)
 
 ## Table of Contents
 
