@@ -6,6 +6,8 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16+-4169E1)
 
 > A digital game key marketplace web application in the style of eneba.com.
+> 
+> **Live:** [eneba-marketplace-production.onrender.com](https://eneba-marketplace-production.onrender.com) · **Testing:** [eneba-marketplace-testing.onrender.com](https://eneba-marketplace-testing.onrender.com)
 
 ## Table of Contents
 
@@ -32,7 +34,7 @@
 
 Eneba Marketplace is a full-stack web application that lets buyers browse a digital game key catalog, search products with typo-tolerant fuzzy matching, compare offers from multiple sellers, purchase via simulated checkout, and receive digital keys.
 
-Built as an internship assignment for Eneba. The frontend matches eneba.com's visual design — dark theme, catalog filters, dynamic homepage blocks, and multi-seller product pages.
+The frontend matches eneba.com's visual design — dark theme, catalog filters, dynamic homepage blocks, and multi-seller product pages.
 
 ## Features
 
@@ -41,7 +43,7 @@ Built as an internship assignment for Eneba. The frontend matches eneba.com's vi
 - **Multi-seller offers** — product detail page compares prices across sellers
 - **Dynamic homepage** — landing page assembled from backend-served blocks (banner, best sellers, deals); nothing hardcoded
 - **Authentication** — register, login, JWT auth with in-memory access tokens and httpOnly refresh cookies
-- **Shopping cart & checkout** — add offers to cart, simulated payment, instant digital key delivery
+- **Shopping cart & checkout** — add offers to cart, Stripe Checkout payment, instant digital key delivery on webhook confirmation
 - **Order history** — authenticated users can view past purchases and copy their keys
 - **Eneba-inspired design** — dark theme, consistent colors, typography, and spacing
 
@@ -49,142 +51,241 @@ Built as an internship assignment for Eneba. The frontend matches eneba.com's vi
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | React 18, TypeScript, Vite |
-| Backend | Go 1.22+, chi router |
+| Frontend | React 19, TypeScript, Vite |
+| Backend | Go 1.24+, `net/http` + `chi`-style routing |
 | Database | PostgreSQL 16+ |
-| Search | pg_trgm extension (trigram indexes) |
-| Auth | JWT (HS256), bcrypt password hashing |
-| Payment | Stripe test mode (simulated) |
+| Search | pg_trgm extension (trigram indexes, GIN) |
+| Auth | JWT (HS256), bcrypt cost ≥ 12, rate-limited |
+| Payment | Stripe Checkout (test mode) + webhook confirmation |
 | CI | GitHub Actions |
-| Deployment | Render |
+| Deployment | Render (Docker, free tier) |
 
 ## Architecture
 
 ```
-┌─────────────┐     ┌──────────────────┐     ┌────────────┐
-│ React SPA   │────▶│ Go REST API      │────▶│ PostgreSQL │
-│ (Vite build)│     │ (chi router)     │     │ (pg_trgm)  │
-└─────────────┘     └──────────────────┘     └────────────┘
-                           │
-                    ┌──────┴──────┐
-                    │ Auth        │
-                    │ JWT (HS256) │
-                    │ bcrypt ≥12  │
-                    └─────────────┘
+┌──────────────┐     ┌───────────────────┐     ┌──────────────┐
+│ React SPA    │────▶│ Go REST API       │────▶│ PostgreSQL   │
+│ (Vite build) │     │ net/http + chi    │     │ pg_trgm      │
+│ lucide icons │     │ JWT auth, bcrypt  │     │ 7 tables     │
+└──────────────┘     └───────┬───────────┘     └──────────────┘
+                             │
+                    ┌────────┴────────────┐
+                    │ Stripe Checkout     │
+                    │ Checkout Session →  │
+                    │ checkout.stripe.com │
+                    │ webhook → /api/...  │
+                    └─────────────────────┘
+```
+
+**Payment flow:**
+
+```
+Cart → POST /api/checkout → Stripe Checkout Session → redirect to checkout.stripe.com
+                                                              ↓
+User pays with test card ←──────────────────────────────────────
+                                                              ↓
+Stripe sends webhook (checkout.session.completed) → POST /api/stripe/webhook
+                                                              ↓
+CompleteOrder: order status pending → paid, keys generated, cart cleared
 ```
 
 - **Monorepo:** `backend/` (Go module) and `frontend/` (React+Vite) in one repository.
 - **API style:** REST with JSON request/response bodies.
 - **Auth strategy:** Access tokens (15min, in-memory) + Refresh tokens (7d, httpOnly cookie, rotated on use).
+- **Search:** PostgreSQL `pg_trgm` extension with GIN indexes on product names.
+- **Deployment:** Docker multi-stage build (frontend + Go in one image), served on Render.
 
 ## Prerequisites
 
-- **Go** 1.22 or newer
-- **Node.js** 20 or newer
-- **PostgreSQL** 16 or newer (or use Docker)
-- **npm** or **pnpm**
-- **Docker** (optional, for local PostgreSQL)
+- **Go** 1.24 or newer
+- **Node.js** 22 or newer
+- **npm**
+- **Docker** (required for PostgreSQL — the app uses it at `localhost:5432`)
+- **Stripe CLI** (optional, for local webhook testing)
 
-## Installation
+### Quick installs
 
 ```bash
-# Clone the repository
-git clone https://github.com/your-username/eneba-marketplace.git
-cd eneba-marketplace
+# Go (if not installed) — download from https://go.dev/dl/
+# or use your package manager
 
-# Install backend dependencies
+# Docker — see https://docs.docker.com/engine/install/
+# Docker Compose is included with Docker Desktop
+
+# Stripe CLI (optional)
+# macOS: brew install stripe/stripe-cli/stripe
+# Linux: see https://stripe.com/docs/stripe-cli#install
+```
+
+## Installation (Step by Step)
+
+### 1. Clone
+
+```bash
+git clone https://github.com/TylerRTDev/eneba-marketplace.git
+cd eneba-marketplace
+```
+
+### 2. Start PostgreSQL via Docker
+
+```bash
+docker run -d --name eneba-db \
+  -e POSTGRES_USER=postgres \
+  -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_DB=eneba \
+  -p 5432:5432 \
+  postgres:16-alpine
+```
+
+Verify it's running:
+```bash
+docker ps --filter name=eneba-db --format "{{.Status}}"
+```
+
+### 3. Install dependencies
+
+```bash
+# Backend
 cd backend
 go mod download
 cd ..
 
-# Install frontend dependencies
+# Frontend
 cd frontend
 npm install
 cd ..
 ```
 
-## Configuration
+### 4. Configure environment
 
-Environment variables — copy the example file and fill in your values:
+Copy the example file and fill in your values:
 
 ```bash
 cp .env.example .env
 ```
 
-| Variable | Default | Required | Description |
-|----------|---------|----------|-------------|
-| `DATABASE_URL` | — | Yes | PostgreSQL connection string |
-| `JWT_SECRET` | — | Yes | 256-bit key for token signing |
-| `JWT_ACCESS_EXPIRY` | `15m` | No | Access token lifetime |
-| `JWT_REFRESH_EXPIRY` | `168h` | No | Refresh token lifetime (7 days) |
-| `PORT` | `8080` | No | Backend server port |
-| `RATE_LIMIT_LOGIN` | `5` | No | Login attempts per minute per IP |
-| `RATE_LIMIT_REGISTER` | `3` | No | Registrations per hour per IP |
-| `STRIPE_SECRET_KEY` | — | No | Stripe secret key (test mode) |
-| `CLIENT_URL` | `http://localhost:5173` | No | Frontend URL for CORS |
+Edit `.env` with your preferred editor. Minimum required values:
 
-**Secrets rules:**
-- Never commit `.env` to version control (it's in `.gitignore`)
-- Commit `.env.example` with placeholder values only
-- The application fails at startup if any required variable is missing
+| Variable | Required | Example |
+|----------|----------|--------|
+| `DATABASE_URL` | Yes | `postgres://postgres:postgres@localhost:5432/eneba?sslmode=disable` |
+| `JWT_SECRET` | Yes | Run `python3 -c "import secrets; print(secrets.token_hex(32))"` |
+| `PORT` | No | `4000` (default) |
+| `STRIPE_SECRET_KEY` | No | `sk_test_...` — leave blank to skip payments |
+| `STRIPE_WEBHOOK_SECRET` | No | `whsec_...` — leave blank to skip webhook verification |
 
-## Usage
+Also create the frontend env file:
 
-### Start the backend
+```bash
+echo "VITE_API_URL=http://localhost:4000" > frontend/.env
+```
+
+### 5. Run database migrations
 
 ```bash
 cd backend
-DATABASE_URL="postgres://user:pass@localhost:5432/eneba" JWT_SECRET="your-256-bit-secret" go run .
+DATABASE_URL="postgres://postgres:postgres@localhost:5432/eneba?sslmode=disable" \
+  go run ./cmd/migrate up
 ```
 
-### Start the frontend (development)
+### 6. Seed sample data
+
+```bash
+DATABASE_URL="postgres://postgres:postgres@localhost:5432/eneba?sslmode=disable" \
+  go run ./cmd/seed
+```
+
+This creates 6 categories, 4 sellers, 12 products, and ~150 offers.
+
+### 7. Start the backend
+
+```bash
+cd backend
+DATABASE_URL="postgres://postgres:postgres@localhost:5432/eneba?sslmode=disable" \
+  JWT_SECRET="your-256-bit-secret" \
+  PORT=4000 \
+  go run ./cmd/server
+```
+
+The server starts on `http://localhost:4000`. Health check:
+
+```bash
+curl http://localhost:4000/api/health
+# → {"status":"ok"}
+```
+
+### 8. Start the frontend (dev mode)
+
+In a separate terminal:
 
 ```bash
 cd frontend
 npm run dev
 ```
 
-Open `http://localhost:5173` in your browser.
+Open **http://localhost:5173** in your browser.
+
+---
+
+## Usage
+
+### Browse the store
+
+Navigate to `/store` — products load from the API. Use the filter sidebar (platform, region, type, price range) and sort dropdown.
+
+### Search
+
+Type in the header search bar and press Enter. The search is typo-tolerant — `minecraf` matches "Minecraft".
+
+### Register an account
+
+Click the user icon (👤) in the top-right → **Log in | Register** → fill in email + password.
+
+### Purchase a product
+
+1. Click a product card → view multi-seller offers
+2. Click **Buy now** on a featured offer, or scroll to recommended offers
+3. You'll see an "Added to cart" confirmation
+4. Go to **Cart** (top-right cart icon)
+5. Click **Proceed to checkout** → redirected to Stripe's hosted checkout
+6. Pay with test card: `4242 4242 4242 4242`, any future date, any CVC
+7. Redirected back to the app → order confirmation with digital keys
+
+### View order history
+
+Click the user icon → **Orders** → expand an order to see purchased keys.
+
+### Stripe webhook testing (optional)
+
+To test the full payment flow including webhook confirmation:
+
+```bash
+# In one terminal, forward Stripe events to your local server:
+stripe listen --forward-to http://localhost:4000/api/stripe/webhook
+
+# The CLI prints a signing secret (whsec_...). Add it to your .env:
+STRIPE_WEBHOOK_SECRET=whsec_...
+
+# Restart the backend and complete a purchase — the webhook will fire
+# and the order will transition from "pending" to "paid"
+```
 
 ### Production build
 
 ```bash
 cd frontend
 npm run build
-# Output goes to frontend/dist/ — can be served by the Go backend or a static host
-```
-
-### Verify the app
-
-```bash
-# Health check
-curl http://localhost:8080/api/health
-
-# Register a user
-curl -X POST http://localhost:8080/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"email":"test@example.com","password":"securepass123"}'
-
-# Browse products
-curl http://localhost:8080/api/products?sort=popular&platform=steam&page=1
+# Output in frontend/dist/ — served by the Go backend via FRONTEND_DIST env var
 ```
 
 ## Development
 
+### Run with hot-reload (air)
+
 ```bash
-# Run database migrations
 cd backend
-go run cmd/migrate/main.go up
-
-# Seed sample data
-go run cmd/seed/main.go
-
-# Run backend in watch mode (requires air)
+go install github.com/air-verse/air@latest
 air
-
-# Run frontend in watch mode
-cd frontend
-npm run dev
 ```
 
 ### Directory structure
@@ -215,18 +316,15 @@ eneba-marketplace/
 │   │   └── App.tsx
 │   ├── package.json
 │   └── vite.config.ts
-├── specs/
-│   ├── security/
-│   │   └── design-review.md
-│   ├── ...                 # Future specs
-├── tasks/
-│   ├── plan.md             # Implementation plan
-│   └── todo.md             # Task list
 ├── docs/
-│   └── TESTING.md          # Testing reference (separate)
+│   ├── TESTING.md          # Testing reference
+│   ├── css-approach.md     # CSS design tokens documentation
+│   └── test-case/          # Resolved test case docs
+├── tasks/                  # Task breakdown and plan
 ├── .env.example
 ├── .gitignore
 ├── CHANGELOG.md
+├── Dockerfile
 ├── README.md
 └── render.yaml
 ```
@@ -238,24 +336,25 @@ See the full testing reference at [`docs/TESTING.md`](docs/TESTING.md).
 Quick reference:
 
 ```bash
-# Backend tests (all levels)
+# All Go tests (unit + integration)
 cd backend
-go test ./... -v
-
-# Backend benchmarks
-go test ./... -bench=. -benchmem
+export DATABASE_URL="postgres://postgres:postgres@localhost:5432/eneba?sslmode=disable"
+go test ./... -v -count=1
 
 # Frontend tests
 cd frontend
 npm test
 
-# E2E tests (requires app running)
-cd frontend
-npx playwright test
+# Backend vet (static analysis)
+cd backend
+go vet ./...
 
-# All tests
-cd backend && go test ./... && cd ../frontend && npm test
+# Frontend build check
+cd frontend
+npm run build
 ```
+
+> Note: Backend integration tests require a running PostgreSQL instance at `DATABASE_URL`. The Docker container from step 2 satisfies this.
 
 ## Security
 
@@ -271,22 +370,43 @@ Security controls baked into the design:
 | Digital keys | Generated with `crypto/rand` (unpredictable, no sequential patterns) |
 | Secrets hygiene | `.env` in `.gitignore`; no hardcoded fallbacks; startup validation |
 | Account enumeration | Generic error messages on login failure |
+| Webhook signature | HMAC-SHA256 over `timestamp.payload`, 5-min tolerance window |
 
 See the full [design-phase security review](specs/security/design-review.md).
 
 ## Deployment
 
-Deployed on **Render** free tier.
+Two environments on **Render** free tier:
 
-```bash
-# Backend: Dockerfile multi-stage build
-# Frontend: Static build served via Render Static Site or embedded in Go binary
+| Environment | URL | Branch |
+|-------------|-----|--------|
+| Testing | `https://eneba-marketplace-testing.onrender.com` | `feat/cosmetic-touchups` |
+| Production | `https://eneba-marketplace-production.onrender.com` | `main` |
 
-# Preview deployment config
-cat render.yaml
-```
+Both auto-deploy from GitHub on push. Infrastructure defined in [`render.yaml`](render.yaml).
 
 **Known limitation:** Render free tier spins down after 15 minutes of inactivity. First request after idle triggers a ~30-second cold start.
+
+### Required environment variables (Render Dashboard)
+
+| Variable | Source |
+|----------|--------|
+| `DATABASE_URL` | Render PostgreSQL → Connect → Internal Connection String |
+| `JWT_SECRET` | Generate: `python3 -c "import secrets; print(secrets.token_hex(32))"` |
+| `STRIPE_SECRET_KEY` | Stripe Dashboard → API Keys |
+| `STRIPE_WEBHOOK_SECRET` | Stripe Dashboard → Webhooks → Reveal signing secret |
+| `MIGRATIONS_DIR` | Set to `/migrations` |
+
+### Stripe webhook setup
+
+In **Stripe Dashboard → Webhooks → Add endpoint**:
+
+```
+URL: https://eneba-marketplace-production.onrender.com/api/stripe/webhook
+Events: checkout.session.completed
+```
+
+Copy the signing secret → add as `STRIPE_WEBHOOK_SECRET` in Render environment.
 
 ## Contributing
 
@@ -302,15 +422,13 @@ See [CHANGELOG.md](CHANGELOG.md) for a per-commit record of changes.
 
 ## Links
 
-- Repository: https://github.com/your-username/eneba-marketplace
-- Eneba: https://eneba.com
-- Assignment spec: [Eneba Internship Assignment.pdf](Eneba%20Internship%20Assignment.pdf)
-- Issue tracker: https://github.com/your-username/eneba-marketplace/issues
+- **Repository:** https://github.com/TylerRTDev/eneba-marketplace
+- **Testing:** https://eneba-marketplace-testing.onrender.com
+- **Production:** https://eneba-marketplace-production.onrender.com
+- **Design reference:** eneba.com
+- **Stripe Dashboard:** https://dashboard.stripe.com
+- **Render Dashboard:** https://dashboard.render.com
 
 ## License
 
-MIT — see [LICENSE](LICENSE) for details (LICENSE file to be created on first commit).
-
----
-
-> **Verify:** `grep -c "^## " README.md` — should be ≥ 12.
+MIT
